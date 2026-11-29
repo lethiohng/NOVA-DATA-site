@@ -11,6 +11,7 @@ export type Topic = {
   title: Bi;
   status: Status;
   thumbnail?: string; // ảnh bìa hiện ở thẻ chủ đề (chủ đề có bài viết thì lấy ảnh của bài)
+  youtube?: string; // bài có link YouTube thì không hiện ảnh bìa
   level?: Level; // cấp độ của chủ đề, dùng để gom thành khóa học (ví dụ khóa SQL)
 };
 

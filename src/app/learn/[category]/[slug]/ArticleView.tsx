@@ -140,7 +140,7 @@ export default function ArticleView({ article, category, relatedPublished }: { a
       <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t(article.title)}</h1>
       <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{stripHtml(t(article.summary))}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {article.thumbnail && <img src={article.thumbnail} alt="" className="mt-8 w-full rounded-2xl border border-slate-200 object-cover shadow-sm dark:border-slate-800" />}
+      {article.thumbnail && !article.youtube && <img src={article.thumbnail} alt="" className="mt-8 w-full rounded-2xl border border-slate-200 object-cover shadow-sm dark:border-slate-800" />}
 
       <YouTubeEmbed url={article.youtube} title={t(article.title)} />
 

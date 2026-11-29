@@ -49,7 +49,7 @@ function biFromCols(row: Row, base: string): Bi {
 export async function getCategories(): Promise<Category[]> {
   const res = await db()
     .from("categories")
-    .select("slug, position, youtube_url, category_translations(language_code, title, description), content_items(slug, status, position, thumbnail_url, difficulty, content_translations(language_code, title))")
+    .select("slug, position, youtube_url, category_translations(language_code, title, description), content_items(slug, status, position, thumbnail_url, youtube_url, difficulty, content_translations(language_code, title))")
     .order("position");
   return ok<Row[]>("categories", res).map((c) => ({
     slug: c.slug,
@@ -63,6 +63,7 @@ export async function getCategories(): Promise<Category[]> {
         title: biFromRows(t.content_translations, "title"),
         status: t.status === "Published" ? ("published" as const) : ("draft" as const),
         thumbnail: t.thumbnail_url ?? undefined,
+        youtube: t.youtube_url ?? undefined,
         level: (t.difficulty as Level | null) ?? undefined,
       })),
   }));

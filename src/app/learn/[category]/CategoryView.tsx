@@ -35,7 +35,7 @@ function TopicCard({ topic, categorySlug }: { topic: Topic; categorySlug: string
   }
   return (
     <Card href={published ? `/learn/${categorySlug}/${topic.slug}` : undefined}>
-      {topic.thumbnail && (
+      {topic.thumbnail && !topic.youtube && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={topic.thumbnail} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-xl border border-slate-200 object-cover dark:border-slate-800" />
       )}
