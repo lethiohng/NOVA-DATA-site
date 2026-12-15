@@ -7,29 +7,41 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
    Quyền được RLS kiểm tra ở database (migration_020), chỉ admin mới đổi được. */
 
 type User = { id: string; display_name: string | null; email: string | null; is_premium: boolean; created_at: string };
+type Progress = { learner_id: string; lesson_counts: Record<string, number>; topic_count: number; exercise_count: number; last_active: string | null };
 
 const PAID = [
   { key: "sql-intermediate", label: "SQL Intermediate" },
   { key: "sql-advanced", label: "SQL Advanced" },
 ];
 
+const COURSE_SHORT: Record<string, string> = { "sql-basic": "Basic", "sql-intermediate": "Inter", "sql-advanced": "Adv" };
+
+function fmtDate(iso: string | null) {
+  return iso ? new Date(iso).toLocaleDateString("vi-VN") : "—";
+}
+
 export default function UsersAdmin() {
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [users, setUsers] = useState<User[]>([]);
   const [access, setAccess] = useState<Set<string>>(new Set()); // "userId|course"
+  const [progress, setProgress] = useState<Map<string, Progress>>(new Map());
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function load() {
-    const [u, a] = await Promise.all([
+    const [u, a, p] = await Promise.all([
       supabase.from("profiles").select("id, display_name, email, is_premium, created_at").order("created_at", { ascending: false }).limit(300),
       supabase.from("course_access").select("user_id, course"),
+      supabase.rpc("admin_progress_summary"),
     ]);
     if (u.error) return setMsg({ ok: false, text: `Không tải được người dùng: ${u.error.message}` });
     if (a.error) return setMsg({ ok: false, text: `Không tải được quyền khóa: ${a.error.message}` });
     setUsers((u.data ?? []) as User[]);
     setAccess(new Set((a.data ?? []).map((r: { user_id: string; course: string }) => `${r.user_id}|${r.course}`)));
+    // Tiến độ cần migration_023; nếu chưa chạy thì vẫn hiện danh sách người dùng.
+    if (p.error) setMsg({ ok: false, text: `Chưa tải được tiến độ (cần chạy migration_023): ${p.error.message}` });
+    else setProgress(new Map(((p.data ?? []) as Progress[]).map((r) => [r.learner_id, r])));
   }
 
   useEffect(() => {
@@ -89,10 +101,20 @@ export default function UsersAdmin() {
                   {c.label}
                 </th>
               ))}
+              <th className="px-3 py-2">Tiến độ học</th>
+              <th className="px-3 py-2">Hoạt động gần nhất</th>
             </tr>
           </thead>
           <tbody>
-            {shown.map((u) => (
+            {shown.map((u) => {
+              const pr = progress.get(u.id);
+              const lessonText = pr
+                ? Object.entries(pr.lesson_counts)
+                    .filter(([, n]) => n > 0)
+                    .map(([k, n]) => `${COURSE_SHORT[k] ?? k} ${n}`)
+                    .join(" · ")
+                : "";
+              return (
               <tr key={u.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
                 <td className="px-3 py-2">
                   <div className="font-semibold text-slate-900 dark:text-white">{u.display_name ?? "(chưa có tên)"}</div>
@@ -118,11 +140,24 @@ export default function UsersAdmin() {
                     </td>
                   );
                 })}
+                <td className="px-3 py-2 text-xs text-slate-600 dark:text-slate-400">
+                  {pr && (lessonText || pr.topic_count || pr.exercise_count) ? (
+                    <>
+                      {lessonText && <div>Bài học: {lessonText}</div>}
+                      {pr.topic_count > 0 && <div>Chủ đề: {pr.topic_count}</div>}
+                      {pr.exercise_count > 0 && <div>Bài tập: {pr.exercise_count}</div>}
+                    </>
+                  ) : (
+                    <span className="text-slate-400">Chưa học</span>
+                  )}
+                </td>
+                <td className="px-3 py-2 text-xs text-slate-600 dark:text-slate-400">{fmtDate(pr?.last_active ?? null)}</td>
               </tr>
-            ))}
+              );
+            })}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={2 + PAID.length} className="px-3 py-6 text-center text-slate-500">
+                <td colSpan={4 + PAID.length} className="px-3 py-6 text-center text-slate-500">
                   Không có người dùng.
                 </td>
               </tr>
