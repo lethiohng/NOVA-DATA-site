@@ -11,6 +11,7 @@ import { Badge, CodeBlock, Section, TableWrap } from "@/components/ui";
 import { SqlEditor } from "@/components/SqlLab";
 import PremiumGate from "@/components/PremiumGate";
 import LessonDoneButton from "@/components/LessonDoneButton";
+import LessonComments from "@/components/LessonComments";
 import LessonVideo from "@/components/LessonVideo";
 import LessonSidebar from "@/components/LessonSidebar";
 import LessonHeader from "@/components/LessonHeader";
@@ -180,6 +181,7 @@ export default async function SqlAdvancedLessonPage({ params }: { params: Promis
             </ul>
           </Section>
         </div>
+          <LessonComments courseKey="sql-advanced" lessonId={lesson.id} />
         </PremiumGate>
 
         <div className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">

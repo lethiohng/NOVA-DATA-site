@@ -5,6 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { CodeBlock, Section, TableWrap } from "@/components/ui";
 import { SqlEditor } from "@/components/SqlLab";
 import LessonDoneButton from "@/components/LessonDoneButton";
+import LessonComments from "@/components/LessonComments";
 import LessonVideo from "@/components/LessonVideo";
 import LockedNotice from "@/components/LockedNotice";
 import { lessonKey, useAccess } from "@/lib/use-access";
@@ -264,6 +265,8 @@ export default function BasicLessonView({
             </ul>
           </Section>
         </div>
+
+        <LessonComments courseKey="sql-basic" lessonId={lesson.id} />
 
         <div className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">
           {prev ? (
