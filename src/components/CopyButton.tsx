@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLang } from "@/lib/i18n";
 
-/* Nút sao chép đoạn code vào clipboard. Đổi thành "Đã chép" trong 2 giây. */
+/* Nút sao chép đoạn code vào clipboard. Đổi thành "Đã chép" (hoặc "Copied") trong 2 giây. */
 export default function CopyButton({ text }: { text: string }) {
+  const { lang } = useLang();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function CopyButton({ text }: { text: string }) {
       onClick={copy}
       className="ml-auto rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-sky-500 hover:text-white"
     >
-      {copied ? "Đã chép ✓" : "Sao chép"}
+      {lang === "en" ? (copied ? "Copied ✓" : "Copy") : copied ? "Đã chép ✓" : "Sao chép"}
     </button>
   );
 }

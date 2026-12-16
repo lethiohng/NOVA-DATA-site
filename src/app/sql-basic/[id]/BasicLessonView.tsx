@@ -6,6 +6,7 @@ import { CodeBlock, Section, TableWrap } from "@/components/ui";
 import { SqlEditor } from "@/components/SqlLab";
 import LessonDoneButton from "@/components/LessonDoneButton";
 import LessonComments from "@/components/LessonComments";
+import { sqlSyntaxEn } from "@/lib/sql-syntax-en";
 import LessonVideo from "@/components/LessonVideo";
 import LockedNotice from "@/components/LockedNotice";
 import { lessonKey, useAccess } from "@/lib/use-access";
@@ -170,7 +171,7 @@ export default function BasicLessonView({
           </Section>
 
           <Section title={L.syntax}>
-            <CodeBlock code={lesson.syntax} />
+            <CodeBlock code={isEn ? sqlSyntaxEn(lesson.syntax) : lesson.syntax} />
           </Section>
 
           <Section title={L.example}>
