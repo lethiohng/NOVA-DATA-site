@@ -1,56 +1,44 @@
 "use client";
 
 import { useLang } from "@/lib/i18n";
+import { formatVnd, sqlCourses } from "@/lib/content";
+import PaymentBox from "@/components/PaymentBox";
 import ZaloContact from "@/components/ZaloContact";
 
-/* Trang gói Pro trọn đời: song ngữ theo ngôn ngữ đang chọn. */
+/* Trang mua khóa: mỗi khóa trả phí một lần, chuyển khoản tự động qua SePay. Song ngữ theo ngôn ngữ đang chọn. */
 
 const T = {
   vi: {
-    title: "Trả một lần. Học mãi mãi.",
-    subtitle: "Một lần thanh toán, học không giới hạn.",
-    intro: "Truy cập trọn đời toàn bộ nội dung Nova Data và nhận các bài học, tài liệu mới được cập nhật trong tương lai.",
-    badges: ["Truy cập trọn đời", "Cập nhật nội dung mới", "Thanh toán một lần"],
-    priceLabel: "Giá trọn đời",
-    priceNote: "Không thu phí định kỳ. Tài khoản thường vẫn xem được các mục miễn phí.",
+    title: "Mua khóa học, học theo nhịp của bạn.",
+    intro: "Mỗi khóa trả phí có giá riêng. Chuyển khoản theo mã QR, khóa được mở tự động sau khi hệ thống nhận được tiền.",
+    badges: ["Mở tự động", "Thanh toán một lần", "Cập nhật nội dung mới"],
+    coursesTitle: "Chọn khóa học",
     benefitsTitle: "Bạn nhận được",
     benefits: [
-      "Xem toàn bộ bài học SQL Basic, Intermediate và Advanced",
-      "Xem toàn bộ bài viết trong Kiến thức và các khóa chủ đề",
-      "Làm toàn bộ bài tập SQL trong mục Luyện tập",
-      "Xem toàn bộ dự án",
-      "Nội dung mới được thêm vào sau này",
+      "Toàn bộ bài học, bài tập và dự án của khóa đã mua",
+      "Làm bài tập trong mục Luyện tập của khóa",
+      "Nội dung mới của khóa được thêm vào sau này",
     ],
-    stepsTitle: "Cách đăng ký",
-    steps: [
-      "Đăng nhập bằng Google để có tài khoản.",
-      "Nhắn Zalo cho Nova Data (số hoặc mã QR bên dưới) và cho biết email tài khoản của bạn.",
-      "Chuyển khoản 499.000đ theo hướng dẫn. Nova Data sẽ kích hoạt Pro cho tài khoản của bạn sau khi nhận được thanh toán.",
-    ],
+    help: "Cần hỗ trợ, bạn có thể nhắn Zalo cho Nova Data.",
+    courseNames: { Intermediate: "SQL Intermediate", Advanced: "SQL Advanced" },
   },
   en: {
-    title: "Pay Once. Learn Forever.",
-    subtitle: "One payment. Unlimited learning.",
-    intro: "Lifetime access to all Nova Data content, plus new lessons and materials added in the future.",
-    badges: ["Lifetime access", "Future content updates", "One-time payment"],
-    priceLabel: "Lifetime price",
-    priceNote: "No recurring fees. Free accounts can still open the free items.",
+    title: "Buy a course, learn at your own pace.",
+    intro: "Each paid course has its own price. Transfer by the QR code and the course opens automatically once the payment is received.",
+    badges: ["Opens automatically", "One-time payment", "Future content updates"],
+    coursesTitle: "Choose a course",
     benefitsTitle: "What you get",
     benefits: [
-      "All SQL Basic, Intermediate and Advanced lessons",
-      "All articles in Learn and the topic courses",
-      "All SQL exercises in Practice",
-      "All projects",
-      "New content added later",
+      "All lessons, exercises and projects of the course you buy",
+      "Practice exercises for the course",
+      "New course content added later",
     ],
-    stepsTitle: "How to sign up",
-    steps: [
-      "Sign in with Google to create your account.",
-      "Message Nova Data on Zalo (number or QR code below) and tell us your account email.",
-      "Transfer 499,000 VND as instructed. Nova Data will activate Pro after receiving the payment.",
-    ],
+    help: "Need help? You can message Nova Data on Zalo.",
+    courseNames: { Intermediate: "SQL Intermediate", Advanced: "SQL Advanced" },
   },
 } as const;
+
+const COURSE_KEYS = ["Intermediate", "Advanced"] as const;
 
 export default function ProView() {
   const { lang } = useLang();
@@ -66,15 +54,25 @@ export default function ProView() {
           ))}
         </div>
         <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl dark:text-white">{c.title}</h1>
-        <p className="mt-2 text-lg font-medium text-slate-700 dark:text-slate-300">{c.subtitle}</p>
         <p className="mt-3 text-slate-600 dark:text-slate-400">{c.intro}</p>
-
-        <div className="mt-6 rounded-2xl border border-violet-200 bg-white p-5 dark:border-violet-900 dark:bg-slate-900">
-          <p className="text-sm font-semibold text-violet-700 dark:text-violet-300">{c.priceLabel}</p>
-          <p className="mt-1 text-4xl font-bold text-slate-900 dark:text-white">499.000đ</p>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{c.priceNote}</p>
-        </div>
       </div>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{c.coursesTitle}</h2>
+        <div className="mt-4 space-y-4">
+          {COURSE_KEYS.map((key) => (
+            <div key={key} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-lg font-semibold text-slate-900 dark:text-white">{c.courseNames[key]}</p>
+                <p className="text-base font-bold text-violet-700 dark:text-violet-300">{formatVnd(sqlCourses[key].price ?? 0)}</p>
+              </div>
+              <div className="mt-4">
+                <PaymentBox course={key} price={sqlCourses[key].price} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-10">
         <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{c.benefitsTitle}</h2>
@@ -83,16 +81,8 @@ export default function ProView() {
             <li key={b}>{b}</li>
           ))}
         </ul>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{c.stepsTitle}</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-6 text-slate-700 dark:text-slate-300">
-          {c.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <div className="mt-6">
+        <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{c.help}</p>
+        <div className="mt-4">
           <ZaloContact />
         </div>
       </section>
