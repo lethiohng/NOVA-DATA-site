@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-import { POWER_BI_MODULES } from "@/lib/power-bi";
+import { PBI_MODULES } from "@/lib/power-bi-course";
 
-/* Danh sách 84 bài Power BI, nhóm theo module, hiện ngay dưới mục Power BI trong cột trái. Tiêu đề lấy từ database. */
+/* Danh sách 32 bài Power BI, nhóm theo module, hiện ngay dưới mục Power BI trong cột trái. Tiêu đề lấy từ database. */
 
 type TreeLesson = { id: string; module: number; position: number; title: string };
 
@@ -16,7 +16,7 @@ export default function PowerBiLessonTree({ selectedId, onPick }: { selectedId: 
   useEffect(() => {
     let alive = true;
     supabase
-      .from("powerbi_lessons")
+      .from("pbi_lessons")
       .select("id, module, position, title")
       .order("position", { ascending: true })
       .then(({ data, error }) => {
@@ -33,7 +33,7 @@ export default function PowerBiLessonTree({ selectedId, onPick }: { selectedId: 
 
   return (
     <div className="space-y-1 pt-1">
-      {POWER_BI_MODULES.map((m) => {
+      {PBI_MODULES.map((m) => {
         const items = lessons.filter((l) => l.module === m.number);
         if (items.length === 0) return null;
         return (
@@ -49,7 +49,7 @@ export default function PowerBiLessonTree({ selectedId, onPick }: { selectedId: 
                     onClick={() => onPick(l.id)}
                     className={`block w-full rounded-md border px-2 py-1.5 text-left text-xs transition ${selectedId === l.id ? "border-sky-500 bg-sky-50 font-semibold dark:bg-slate-800" : "border-slate-200 bg-white hover:border-sky-300 dark:border-slate-800 dark:bg-slate-900"}`}
                   >
-                    <span className="mr-1.5 font-mono text-slate-400">{l.position}.</span>
+                    <span className="mr-1.5 font-mono text-slate-400">{l.id}</span>
                     <span className="text-slate-900 dark:text-white">{l.title}</span>
                   </button>
                 </li>

@@ -12,7 +12,8 @@
     "manufacturing:load": "tsx --env-file=.env.local scripts/manufacturing/load-supabase.ts",
     "manufacturing:csv": "tsx scripts/manufacturing/export-csv.ts",
     "manufacturing:sql": "tsx scripts/manufacturing/export-sql.ts",
-    "powerbi:seed": "tsx --env-file=.env.local scripts/powerbi/seed-lessons.ts"
+    "powerbi:seed": "tsx --env-file=.env.local scripts/powerbi/seed-lessons.ts",
+    "powerbi:excel": "tsx scripts/powerbi/generate-excel.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
@@ -36,6 +37,7 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "ws": "^8.22.1"
+    "ws": "^8.22.1",
+    "xlsx": "^0.18.5"
   }
 }
