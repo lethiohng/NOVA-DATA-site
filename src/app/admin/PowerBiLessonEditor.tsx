@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import RichTextEditor from "./RichTextEditor";
 
-/* Sửa nội dung từng bài Power BI, lưu vào bảng powerbi_lessons. Mỗi dòng trong ô nhập là một mục. */
+/* Sửa nội dung từng bài Power BI, lưu vào bảng powerbi_lessons.
+   Mỗi mục (đoạn, mục tiêu, lỗi, ý tóm tắt, gợi ý, đáp án) là một ô soạn thảo có định dạng, lưu dưới dạng HTML đã lọc. */
 
 type Practice = { question: string; hint: string; solution: string };
 type LessonRow = {
@@ -24,35 +26,68 @@ type LessonRow = {
 type Draft = {
   title: string;
   minutes: string;
-  objectives: string;
+  objectives: string[];
   prerequisites: string;
-  explanation: string;
+  explanation: string[];
   factory: string;
   practice: Practice[];
-  mistakes: string;
-  summary: string;
+  mistakes: string[];
+  summary: string[];
 };
-
-const toLines = (items: string[]) => items.join("\n");
-const fromLines = (text: string) => text.split("\n").map((s) => s.trim()).filter(Boolean);
 
 function toDraft(r: LessonRow): Draft {
   return {
     title: r.title,
     minutes: String(r.minutes),
-    objectives: toLines(r.objectives),
+    objectives: [...r.objectives],
     prerequisites: r.prerequisites,
-    explanation: toLines(r.explanation),
+    explanation: [...r.explanation],
     factory: r.factory,
     practice: r.practice.map((p) => ({ ...p })),
-    mistakes: toLines(r.mistakes),
-    summary: toLines(r.summary),
+    mistakes: [...r.mistakes],
+    summary: [...r.summary],
   };
 }
 
+/* Mục có chữ hoặc ảnh thì giữ lại; mục trống thì bỏ khi lưu. */
+const isBlank = (html: string) => !/<img/i.test(html) && !html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+
 const inputCls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950";
 const labelCls = "mb-1 block text-sm font-semibold text-slate-900 dark:text-white";
-const hintCls = "mb-1 text-xs text-slate-500";
+const addBtnCls = "rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300";
+
+/* Danh sách các ô soạn thảo: thêm, xóa từng mục. */
+function RichList({ label, items, onChange, itemLabel }: { label: string; items: string[]; onChange: (items: string[]) => void; itemLabel: string }) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <span className={labelCls}>{label}</span>
+        <button type="button" onClick={() => onChange([...items, ""])} className={addBtnCls}>
+          + Thêm mục
+        </button>
+      </div>
+      {items.length === 0 && <p className="text-xs text-slate-500">Chưa có mục nào.</p>}
+      {items.map((html, i) => (
+        <div key={i} className="space-y-1 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              {itemLabel} {i + 1}
+            </span>
+            <button type="button" onClick={() => onChange(items.filter((_, idx) => idx !== i))} className="text-xs font-semibold text-rose-600 hover:underline">
+              Xóa
+            </button>
+          </div>
+          <RichTextEditor
+            label=""
+            value={html}
+            minRows={2}
+            onChange={(v) => onChange(items.map((x, idx) => (idx === i ? v : x)))}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) {
   const [supabase] = useState(() => createSupabaseBrowserClient());
@@ -112,16 +147,19 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
       setMessage({ ok: false, text: "Số phút phải là số nguyên dương." });
       return;
     }
+    const keep = (items: string[]) => items.map((s) => s.trim()).filter((s) => !isBlank(s));
     const payload = {
       title: draft.title.trim(),
       minutes,
-      objectives: fromLines(draft.objectives),
+      objectives: keep(draft.objectives),
       prerequisites: draft.prerequisites.trim(),
-      explanation: fromLines(draft.explanation),
+      explanation: keep(draft.explanation),
       factory: draft.factory.trim(),
-      practice: draft.practice.filter((p) => p.question.trim()).map((p) => ({ question: p.question.trim(), hint: p.hint.trim(), solution: p.solution.trim() })),
-      mistakes: fromLines(draft.mistakes),
-      summary: fromLines(draft.summary),
+      practice: draft.practice
+        .filter((p) => p.question.trim())
+        .map((p) => ({ question: p.question.trim(), hint: p.hint.trim(), solution: p.solution.trim() })),
+      mistakes: keep(draft.mistakes),
+      summary: keep(draft.summary),
       updated_at: new Date().toISOString(),
     };
     setBusy(true);
@@ -133,6 +171,7 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
       return;
     }
     setRows(rows.map((r) => (r.id === selectedId ? { ...r, ...payload } : r)));
+    setDraft(toDraft({ ...rows[0], ...payload, id: selectedId } as LessonRow));
     setMessage({ ok: true, text: "Đã lưu bài. Trang bài học cập nhật trong vòng 1 phút." });
   }
 
@@ -145,7 +184,7 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
       {message && <p className={`text-sm ${message.ok ? "text-emerald-600" : "text-rose-600"}`}>{message.text}</p>}
 
       {draft && current && (
-        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
             <div>
               <label className={labelCls}>Tiêu đề</label>
@@ -157,35 +196,21 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
             </div>
           </div>
 
-          <div>
-            <label className={labelCls}>Mục tiêu</label>
-            <p className={hintCls}>Mỗi dòng là một mục tiêu.</p>
-            <textarea rows={3} value={draft.objectives} onChange={(e) => setField("objectives", e.target.value)} className={inputCls} />
-          </div>
+          <RichList label="Mục tiêu" itemLabel="Mục tiêu" items={draft.objectives} onChange={(v) => setField("objectives", v)} />
 
-          <div>
-            <label className={labelCls}>Kiến thức cần có</label>
-            <textarea rows={2} value={draft.prerequisites} onChange={(e) => setField("prerequisites", e.target.value)} className={inputCls} />
-          </div>
+          <RichTextEditor label="Kiến thức cần có" value={draft.prerequisites} minRows={2} onChange={(v) => setField("prerequisites", v)} />
 
-          <div>
-            <label className={labelCls}>Giải thích</label>
-            <p className={hintCls}>Mỗi dòng là một đoạn.</p>
-            <textarea rows={6} value={draft.explanation} onChange={(e) => setField("explanation", e.target.value)} className={inputCls} />
-          </div>
+          <RichList label="Giải thích" itemLabel="Đoạn" items={draft.explanation} onChange={(v) => setField("explanation", v)} />
 
-          <div>
-            <label className={labelCls}>Tình huống nhà máy</label>
-            <textarea rows={3} value={draft.factory} onChange={(e) => setField("factory", e.target.value)} className={inputCls} />
-          </div>
+          <RichTextEditor label="Tình huống nhà máy" value={draft.factory} minRows={3} onChange={(v) => setField("factory", v)} />
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className={labelCls}>Bài tập</label>
+              <span className={labelCls}>Bài tập</span>
               <button
                 type="button"
                 onClick={() => setField("practice", [...draft.practice, { question: "", hint: "", solution: "" }])}
-                className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className={addBtnCls}
               >
                 + Thêm bài tập
               </button>
@@ -203,23 +228,15 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
                   </button>
                 </div>
                 <input placeholder="Câu hỏi" value={p.question} onChange={(e) => setPractice(i, { question: e.target.value })} className={inputCls} />
-                <textarea placeholder="Gợi ý" rows={2} value={p.hint} onChange={(e) => setPractice(i, { hint: e.target.value })} className={inputCls} />
-                <textarea placeholder="Đáp án" rows={2} value={p.solution} onChange={(e) => setPractice(i, { solution: e.target.value })} className={inputCls} />
+                <RichTextEditor label="Gợi ý" value={p.hint} minRows={2} onChange={(v) => setPractice(i, { hint: v })} />
+                <RichTextEditor label="Đáp án" value={p.solution} minRows={2} onChange={(v) => setPractice(i, { solution: v })} />
               </div>
             ))}
           </div>
 
-          <div>
-            <label className={labelCls}>Lỗi thường gặp</label>
-            <p className={hintCls}>Mỗi dòng là một lỗi.</p>
-            <textarea rows={3} value={draft.mistakes} onChange={(e) => setField("mistakes", e.target.value)} className={inputCls} />
-          </div>
+          <RichList label="Lỗi thường gặp" itemLabel="Lỗi" items={draft.mistakes} onChange={(v) => setField("mistakes", v)} />
 
-          <div>
-            <label className={labelCls}>Tóm tắt</label>
-            <p className={hintCls}>Mỗi dòng là một ý.</p>
-            <textarea rows={3} value={draft.summary} onChange={(e) => setField("summary", e.target.value)} className={inputCls} />
-          </div>
+          <RichList label="Tóm tắt" itemLabel="Ý" items={draft.summary} onChange={(v) => setField("summary", v)} />
 
           <div className="flex justify-end">
             <button

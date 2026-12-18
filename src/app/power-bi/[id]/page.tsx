@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { POWER_BI_LESSONS, POWER_BI_MODULES } from "@/lib/power-bi";
 import { getPowerBiLessons } from "@/lib/power-bi/db";
+import { renderRichHtml } from "@/lib/rich";
 import { Section } from "@/components/ui";
 import LessonSidebar from "@/components/LessonSidebar";
 import LessonHeader from "@/components/LessonHeader";
@@ -53,19 +54,19 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
           <Section title="Mục tiêu">
             <ul className="list-disc space-y-1 pl-6">
               {lesson.objectives.map((o) => (
-                <li key={o}>{o}</li>
+                <li key={o} className="leading-relaxed [&_a]:text-sky-600 [&_a]:underline" dangerouslySetInnerHTML={{ __html: renderRichHtml(o) }} />
               ))}
             </ul>
           </Section>
 
           <Section title="Kiến thức cần có">
-            <p className="leading-relaxed">{lesson.prerequisites}</p>
+            <div className="leading-relaxed [&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: renderRichHtml(lesson.prerequisites) }} />
           </Section>
 
           <Section title="Giải thích">
             <div className="space-y-3">
               {lesson.explanation.map((p) => (
-                <p key={p} className="leading-relaxed">{p}</p>
+                <div key={p} className="leading-relaxed [&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_h3]:text-lg [&_h3]:font-bold" dangerouslySetInnerHTML={{ __html: renderRichHtml(p) }} />
               ))}
             </div>
           </Section>
@@ -73,7 +74,7 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
           <PowerBiLessonImages lessonId={lesson.id} />
 
           <Section title="Tình huống nhà máy">
-            <p className="leading-relaxed">{lesson.factory}</p>
+            <div className="leading-relaxed [&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6" dangerouslySetInnerHTML={{ __html: renderRichHtml(lesson.factory) }} />
           </Section>
 
           <Section title="Bài tập">
@@ -91,11 +92,11 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
                   </p>
                   <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">Gợi ý</summary>
-                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{p.hint}</p>
+                    <div className="mt-2 text-sm text-slate-600 dark:text-slate-400 [&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: renderRichHtml(p.hint) }} />
                   </details>
                   <details className="mt-2">
                     <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">Xem đáp án</summary>
-                    <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{p.solution}</p>
+                    <div className="mt-2 text-sm text-slate-700 dark:text-slate-300 [&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: renderRichHtml(p.solution) }} />
                   </details>
                 </div>
               ))}
@@ -105,7 +106,7 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
           <Section title="Lỗi thường gặp">
             <ul className="list-disc space-y-2 pl-6">
               {lesson.mistakes.map((m) => (
-                <li key={m} className="leading-relaxed">{m}</li>
+                <li key={m} className="leading-relaxed [&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: renderRichHtml(m) }} />
               ))}
             </ul>
           </Section>
@@ -113,7 +114,7 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
           <Section title="Tóm tắt">
             <ul className="list-disc space-y-1 pl-6">
               {lesson.summary.map((s) => (
-                <li key={s}>{s}</li>
+                <li key={s} className="[&_a]:text-sky-600 [&_a]:underline [&_img]:my-2 [&_img]:rounded-lg" dangerouslySetInnerHTML={{ __html: renderRichHtml(s) }} />
               ))}
             </ul>
           </Section>
