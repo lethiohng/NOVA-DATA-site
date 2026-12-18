@@ -25,7 +25,7 @@ export function readCoursePaymentConfig(): CoursePaymentConfig | null {
   const bankHolder = process.env.BANK_ACCOUNT_NAME ?? "";
   if (!Number.isInteger(price) || price <= 0) return null;
   if (days !== null && (!Number.isInteger(days) || days <= 0)) return null;
-  if (!bankId || !bankAccount || !bankHolder) return null;
+  if (!bankId || !bankAccount) return null;
   return { price, days, bankId, bankAccount, bankHolder, sepayAccount: process.env.SEPAY_ACCOUNT || null };
 }
 
@@ -45,7 +45,7 @@ export function findMemo(text: string): string | null {
 
 /** Ảnh QR VietQR đã điền sẵn số tiền và nội dung chuyển khoản. */
 export function vietQrUrl(cfg: CoursePaymentConfig, amount: number, memo: string): string {
-  const q = new URLSearchParams({ amount: String(amount), addInfo: memo, accountName: cfg.bankHolder });
+  const q = new URLSearchParams({ amount: String(amount), addInfo: memo, ...(cfg.bankHolder ? { accountName: cfg.bankHolder } : {}) });
   return `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(cfg.bankAccount)}-compact2.png?${q.toString()}`;
 }
 
