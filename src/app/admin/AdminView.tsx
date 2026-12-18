@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { PageHeader, Section } from "@/components/ui";
 import LessonVideos from "./LessonVideos";
+import PowerBiImages from "./PowerBiImages";
 import { CareerEditor, PracticeEditor } from "./ExtraContent";
 import UsersAdmin from "./UsersAdmin";
 import FreeItemsAdmin from "./FreeItemsAdmin";
@@ -15,7 +16,7 @@ import RichTextEditor from "./RichTextEditor";
 /* Trang quản trị nội dung: chỉ tài khoản có is_admin = true mới sửa được (RLS trong migration_013 kiểm tra lại ở database). */
 
 type Lang = "vi" | "en";
-type Tab = "articles" | "projects" | "courses" | "career" | "practice" | "users" | "free" | "about";
+type Tab = "articles" | "projects" | "courses" | "career" | "practice" | "users" | "free" | "about" | "power-bi";
 
 /* Kiểm tra link YouTube nhập vào. Để trống thì lưu null (xóa video). */
 function cleanYoutube(v: string): { value: string | null; error: string | null } {
@@ -669,7 +670,7 @@ export default function AdminView() {
       <PageHeader eyebrow="Admin" title="Quản trị nội dung" description="Sửa bài viết và dự án. Bấm Lưu để cập nhật trực tiếp trên Supabase." />
 
       <div className="mb-6 flex gap-2">
-        {(["articles", "projects", "courses", "career", "practice", "users", "free", "about"] as Tab[]).map((t) => (
+        {(["articles", "projects", "courses", "career", "practice", "users", "free", "about", "power-bi"] as Tab[]).map((t) => (
           <button
             key={t}
             type="button"
@@ -694,7 +695,9 @@ export default function AdminView() {
                         ? "Người dùng"
                         : t === "free"
                           ? "Miễn phí"
-                          : "About"}
+                          : t === "power-bi"
+                            ? "Hình Power BI"
+                            : "About"}
           </button>
         ))}
       </div>
@@ -706,8 +709,9 @@ export default function AdminView() {
       {tab === "users" && <UsersAdmin />}
       {tab === "free" && <FreeItemsAdmin />}
       {tab === "about" && <AboutAdmin />}
+      {tab === "power-bi" && <PowerBiImages />}
 
-      <div className={tab === "career" || tab === "practice" || tab === "users" || tab === "free" || tab === "about" ? "hidden" : "grid gap-6 lg:grid-cols-3"}>
+      <div className={tab === "career" || tab === "practice" || tab === "users" || tab === "free" || tab === "about" || tab === "power-bi" ? "hidden" : "grid gap-6 lg:grid-cols-3"}>
         <div className="space-y-2 lg:col-span-1">
           {tab === "articles" && (
             <>

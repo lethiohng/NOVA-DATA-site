@@ -4,6 +4,7 @@ import { POWER_BI_LESSONS, POWER_BI_MODULES, getPowerBiLesson, powerBiLessonNumb
 import { Section } from "@/components/ui";
 import LessonSidebar from "@/components/LessonSidebar";
 import LessonHeader from "@/components/LessonHeader";
+import PowerBiLessonImages from "@/components/PowerBiLessonImages";
 
 // Chỉ dựng các bài có trong danh sách; mã bài khác trả về 404.
 export const dynamicParams = false;
@@ -65,6 +66,8 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
               ))}
             </div>
           </Section>
+
+          <PowerBiLessonImages lessonId={lesson.id} />
 
           <Section title="Tình huống nhà máy">
             <p className="leading-relaxed">{lesson.factory}</p>
