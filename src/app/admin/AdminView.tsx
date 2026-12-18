@@ -505,6 +505,23 @@ export default function AdminView() {
     await reload();
   }
 
+  /* Xóa bài viết: xóa luôn hai bản dịch (cascade). Không hoàn tác được. */
+  async function deleteArticle(id: string, title: string) {
+    if (!window.confirm(`Xóa vĩnh viễn bài "${title}" (cả bản Tiếng Việt và English)? Không thể hoàn tác.`)) return;
+    setSaving(true);
+    setMessage(null);
+    const { data, error } = await supabase.from("content_items").delete().eq("id", id).select("id");
+    setSaving(false);
+    if (error || !data?.length) {
+      setMessage({ ok: false, text: error ? error.message : "Không xóa được: không có quyền xóa bài này." });
+      return;
+    }
+    setEditing(null);
+    setArtForm(null);
+    setMessage({ ok: true, text: "Đã xóa bài viết." });
+    await reload();
+  }
+
   /* Lưu dự án: trạng thái và các trường mô tả của hai ngôn ngữ. */
   async function saveProject(id: string) {
     if (!projForm) return;
@@ -900,6 +917,14 @@ export default function AdminView() {
                   className="rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 disabled:opacity-60"
                 >
                   {saving ? "Đang lưu…" : "Lưu"}
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => deleteArticle(editing, artForm.vi.title || artForm.en.title || "không tên")}
+                  className="ml-3 rounded-xl border border-rose-300 px-5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-800 dark:hover:bg-rose-950"
+                >
+                  Xóa bài
                 </button>
               </div>
             </Section>
