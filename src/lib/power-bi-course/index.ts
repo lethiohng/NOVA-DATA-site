@@ -7,15 +7,17 @@ import { module5 } from "./module5";
 import { module6 } from "./module6";
 import { module7 } from "./module7";
 import { module8 } from "./module8";
-import { PBI_EXERCISES } from "./exercises";
+import { PBI_EXERCISES as RAW_EXERCISES } from "./exercises";
+import { EN_LESSONS, EN_MODULES, enExercises } from "./en";
 
 export type { PbiExercise, PbiLesson, PbiModule } from "./types";
 export { PASS_RATIO } from "./types";
 
 /* Khóa Power BI Fundamentals: 8 module, 32 bài, 8 bài tập xuyên suốt. Toàn bộ miễn phí.
-   Đây là nguồn mặc định khi nạp vào database (npm run powerbi:seed) và khi database chưa có dữ liệu. */
+   Đây là nguồn mặc định khi nạp vào database (npm run powerbi:seed) và khi database chưa có dữ liệu.
+   Bản tiếng Anh được gắn theo ID (trường `en`), nên luôn có sẵn kể cả khi nội dung tiếng Việt lấy từ database. */
 
-export const PBI_MODULES: PbiModule[] = [
+const RAW_MODULES: PbiModule[] = [
   {
     number: 1,
     title: "Introduction to Power BI",
@@ -66,6 +68,21 @@ export const PBI_MODULES: PbiModule[] = [
   },
 ];
 
+/* Gắn bản tiếng Anh (trường `en`) cho một module, bài học hoặc bài tập. */
+export function attachModuleEn(m: PbiModule): PbiModule {
+  return { ...m, en: EN_MODULES[m.number] };
+}
+
+export function attachLessonEn(l: PbiLesson): PbiLesson {
+  return { ...l, en: EN_LESSONS[l.id] };
+}
+
+export function attachExerciseEn(e: PbiExercise): PbiExercise {
+  return { ...e, en: enExercises[e.number] };
+}
+
+export const PBI_MODULES: PbiModule[] = RAW_MODULES.map(attachModuleEn);
+
 export const PBI_LESSONS: PbiLesson[] = [
   ...module1,
   ...module2,
@@ -75,9 +92,9 @@ export const PBI_LESSONS: PbiLesson[] = [
   ...module6,
   ...module7,
   ...module8,
-];
+].map(attachLessonEn);
 
-export { PBI_EXERCISES };
+export const PBI_EXERCISES: PbiExercise[] = RAW_EXERCISES.map(attachExerciseEn);
 
 export function lessonsOfModule(moduleNumber: number): PbiLesson[] {
   return PBI_LESSONS.filter((l) => l.module === moduleNumber);
