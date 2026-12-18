@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { useT } from "@/lib/i18n";
+import PowerBiHeaderArt from "./PowerBiHeaderArt";
 import type { PbiExercise, PbiModule } from "@/lib/power-bi-course/types";
 import PbiOutline, { type OutlineLesson } from "./PbiOutline";
 
@@ -33,6 +34,7 @@ export default function PbiHome({
     <>
       <PageHeader
         eyebrow="Business Intelligence"
+        art={<PowerBiHeaderArt />}
         title="Power BI Fundamentals"
         description={t({
           vi: "Từ dữ liệu thô đến dashboard sản xuất hoàn chỉnh. Xuyên suốt khóa học là một nhà máy giả lập NOVA MANUFACTURING: bạn làm sạch, mô hình hóa, tính KPI và xuất bản báo cáo trên cùng một bộ dữ liệu. Miễn phí.",
