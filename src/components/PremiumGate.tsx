@@ -6,12 +6,18 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { useLang } from "@/lib/i18n";
 import { formatVnd } from "@/lib/content";
 import ZaloContact from "@/components/ZaloContact";
-import { lessonKey, useAccess } from "@/lib/use-access";
+import PaymentBox from "@/components/PaymentBox";
+import { courseActive, lessonKey, useAccess } from "@/lib/use-access";
 
 type Access = "loading" | "allowed" | "login" | "upgrade";
-// Mã khóa khớp với bảng courses trong database, ví dụ "sql-intermediate".
 
-/* Chỉ hiện nội dung khi đã đăng nhập và có quyền khóa này: có dòng trong course_access hoặc is_premium = true (gói trọn bộ). */
+/* Mã khóa trong trang ("sql-intermediate") và mã trong course_access ("Intermediate"). */
+const COURSE_ACCESS_KEY: Record<string, "Intermediate" | "Advanced"> = {
+  "sql-intermediate": "Intermediate",
+  "sql-advanced": "Advanced",
+};
+
+/* Chỉ hiện nội dung khi đã đăng nhập và có quyền khóa này: gói trọn đời (is_premium) hoặc khóa đã mua còn hạn. */
 export default function PremiumGate({
   children,
   course,
@@ -31,6 +37,7 @@ export default function PremiumGate({
   const vi = lang === "vi";
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [access, setAccess] = useState<Access>("loading");
+  const accessKey = COURSE_ACCESS_KEY[course];
 
   useEffect(() => {
     let cancelled = false;
@@ -43,15 +50,15 @@ export default function PremiumGate({
       const uid = auth.user.id;
       const [{ data: profile }, { data: rows }] = await Promise.all([
         supabase.from("profiles").select("is_premium").eq("id", uid).maybeSingle(),
-        supabase.from("course_access").select("course").eq("user_id", uid),
+        supabase.from("course_access").select("course, expires_at").eq("user_id", uid),
       ]);
-      const owned = Boolean(profile?.is_premium) || (rows ?? []).some((r) => r.course === course);
+      const owned = Boolean(profile?.is_premium) || (accessKey !== undefined && courseActive(rows ?? [], accessKey));
       if (!cancelled) setAccess(owned ? "allowed" : "upgrade");
     })();
     return () => {
       cancelled = true;
     };
-  }, [supabase, course]);
+  }, [supabase, accessKey]);
 
   if (access === "allowed" || freeOpen) return <>{children}</>;
 
@@ -62,8 +69,8 @@ export default function PremiumGate({
   const login = access === "login";
   const priceText = price ? formatVnd(price) : "";
   const upgradeNote = vi
-    ? `${courseTitle ? `Khóa ${courseTitle}` : "Khóa này"}${priceText ? ` có giá ${priceText}` : ""}. Để mở khóa, vui lòng kết bạn Zalo theo số hoặc mã QR bên dưới, rồi chuyển khoản theo hướng dẫn. Sau khi nhận được thanh toán, Nova Data sẽ kích hoạt quyền truy cập cho tài khoản của bạn.`
-    : `${courseTitle ? `${courseTitle} course` : "This course"}${priceText ? ` costs ${priceText}` : ""}. To unlock it, add us on Zalo using the number or QR code below, then transfer the payment as instructed. Nova Data will activate your access after payment is received.`;
+    ? `${courseTitle ? `Khóa ${courseTitle}` : "Khóa này"}${priceText ? ` có giá ${priceText}` : ""}. Chuyển khoản theo mã QR bên dưới; khóa sẽ được mở tự động sau khi nhận được tiền. Cần hỗ trợ, bạn có thể nhắn Zalo.`
+    : `${courseTitle ? `${courseTitle} course` : "This course"}${priceText ? ` costs ${priceText}` : ""}. Transfer by the QR code below; the course opens automatically once the payment is received. Need help? You can message us on Zalo.`;
   return (
     <div className="rounded-2xl border border-violet-200 bg-violet-50 p-6 text-center dark:border-violet-900 dark:bg-violet-950/40">
       <span className="inline-flex rounded-full bg-violet-600 px-3 py-1 text-xs font-semibold text-white">Premium</span>
@@ -79,8 +86,8 @@ export default function PremiumGate({
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
         {login
           ? vi
-            ? "Nội dung bài học chỉ mở cho tài khoản đã đăng nhập và có gói Premium."
-            : "Lesson content is only open to signed-in accounts with a Premium plan."
+            ? "Nội dung bài học chỉ mở cho tài khoản đã đăng nhập và đã mua khóa."
+            : "Lesson content is only open to signed-in accounts that have purchased the course."
           : upgradeNote}
       </p>
       {login ? (
@@ -88,6 +95,11 @@ export default function PremiumGate({
           <Link href="/login" className="inline-flex rounded-lg bg-navy-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-700">
             {vi ? "Đăng nhập" : "Sign in"}
           </Link>
+        </div>
+      ) : accessKey ? (
+        <div className="mt-5 space-y-4 text-left">
+          <PaymentBox course={accessKey} price={price} />
+          <ZaloContact />
         </div>
       ) : (
         <ZaloContact />
