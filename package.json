@@ -11,7 +11,8 @@
     "manufacturing:verify": "tsx scripts/manufacturing/verify.ts",
     "manufacturing:load": "tsx --env-file=.env.local scripts/manufacturing/load-supabase.ts",
     "manufacturing:csv": "tsx scripts/manufacturing/export-csv.ts",
-    "manufacturing:sql": "tsx scripts/manufacturing/export-sql.ts"
+    "manufacturing:sql": "tsx scripts/manufacturing/export-sql.ts",
+    "powerbi:seed": "tsx --env-file=.env.local scripts/powerbi/seed-lessons.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

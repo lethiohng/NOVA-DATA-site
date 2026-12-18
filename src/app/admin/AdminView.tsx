@@ -6,6 +6,8 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { PageHeader, Section } from "@/components/ui";
 import LessonVideos from "./LessonVideos";
 import PowerBiImages from "./PowerBiImages";
+import PowerBiLessonEditor from "./PowerBiLessonEditor";
+import PowerBiLessonTree from "./PowerBiLessonTree";
 import { CareerEditor, PracticeEditor } from "./ExtraContent";
 import UsersAdmin from "./UsersAdmin";
 import FreeItemsAdmin from "./FreeItemsAdmin";
@@ -16,7 +18,7 @@ import RichTextEditor from "./RichTextEditor";
 /* Trang quản trị nội dung: chỉ tài khoản có is_admin = true mới sửa được (RLS trong migration_013 kiểm tra lại ở database). */
 
 type Lang = "vi" | "en";
-type Tab = "articles" | "projects" | "courses" | "career" | "practice" | "users" | "free" | "about" | "power-bi";
+type Tab = "articles" | "projects" | "courses" | "career" | "practice" | "users" | "free" | "about";
 
 /* Kiểm tra link YouTube nhập vào. Để trống thì lưu null (xóa video). */
 function cleanYoutube(v: string): { value: string | null; error: string | null } {
@@ -316,6 +318,8 @@ export default function AdminView() {
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [status, setStatus] = useState<"loading" | "signed-out" | "forbidden" | "ready">("loading");
   const [tab, setTab] = useState<Tab>("articles");
+  // Bài Power BI đang sửa (chọn trong danh sách dưới mục Power BI). null = đang sửa bài viết/khóa học.
+  const [pbLessonId, setPbLessonId] = useState<string | null>(null);
   const [articles, setArticles] = useState<ArticleRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [courses, setCourses] = useState<CourseRow[]>([]);
@@ -392,6 +396,7 @@ export default function AdminView() {
   }
 
   function openArticle(row: ArticleRow) {
+    setPbLessonId(null);
     const pick = (lang: Lang): LangForm => {
       const t = row.content_translations.find((x) => x.language_code === lang);
       return { title: t?.title ?? "", summary: t?.summary ?? "", draft: toDraft(t?.sections) };
@@ -670,7 +675,7 @@ export default function AdminView() {
       <PageHeader eyebrow="Admin" title="Quản trị nội dung" description="Sửa bài viết và dự án. Bấm Lưu để cập nhật trực tiếp trên Supabase." />
 
       <div className="mb-6 flex gap-2">
-        {(["articles", "projects", "courses", "career", "practice", "users", "free", "about", "power-bi"] as Tab[]).map((t) => (
+        {(["articles", "projects", "courses", "career", "practice", "users", "free", "about"] as Tab[]).map((t) => (
           <button
             key={t}
             type="button"
@@ -695,9 +700,7 @@ export default function AdminView() {
                         ? "Người dùng"
                         : t === "free"
                           ? "Miễn phí"
-                          : t === "power-bi"
-                            ? "Hình Power BI"
-                            : "About"}
+                          : "About"}
           </button>
         ))}
       </div>
@@ -709,9 +712,8 @@ export default function AdminView() {
       {tab === "users" && <UsersAdmin />}
       {tab === "free" && <FreeItemsAdmin />}
       {tab === "about" && <AboutAdmin />}
-      {tab === "power-bi" && <PowerBiImages />}
 
-      <div className={tab === "career" || tab === "practice" || tab === "users" || tab === "free" || tab === "about" || tab === "power-bi" ? "hidden" : "grid gap-6 lg:grid-cols-3"}>
+      <div className={tab === "career" || tab === "practice" || tab === "users" || tab === "free" || tab === "about" ? "hidden" : "grid gap-6 lg:grid-cols-3"}>
         <div className="space-y-2 lg:col-span-1">
           {tab === "articles" && (
             <>
@@ -741,6 +743,12 @@ export default function AdminView() {
                         </span>
                       </button>
                     ))}
+                    {g.items.some((a) => a.slug === "power-bi") && (
+                      <div className="rounded-xl border border-sky-200 p-1.5 dark:border-slate-700">
+                        <p className="px-1.5 pb-1 text-xs font-semibold text-sky-700 dark:text-sky-300">Bài trong khóa Power BI</p>
+                        <PowerBiLessonTree selectedId={pbLessonId} onPick={(id) => setPbLessonId(id)} />
+                      </div>
+                    )}
                     {courses.some((c) => c.id === g.key) && (
                       <button
                         type="button"
@@ -829,9 +837,15 @@ export default function AdminView() {
 
         <div className="lg:col-span-2">
           {tab === "courses" && sqlCourse && <LessonVideos course={sqlCourse} />}
-          {!editing && <p className="text-sm text-slate-500">Chọn một mục bên trái để sửa.</p>}
+          {pbLessonId && (
+            <div className="space-y-10">
+              <PowerBiLessonEditor key={pbLessonId} lessonId={pbLessonId} />
+              <PowerBiImages key={`img-${pbLessonId}`} lessonId={pbLessonId} />
+            </div>
+          )}
+          {!editing && !pbLessonId && <p className="text-sm text-slate-500">Chọn một mục bên trái để sửa.</p>}
 
-          {editing && artForm && (
+          {!pbLessonId && editing && artForm && (
             <Section title="Sửa bài viết">
               <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="grid gap-4 sm:grid-cols-2">

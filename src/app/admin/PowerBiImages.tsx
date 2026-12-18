@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-import { POWER_BI_LESSONS, POWER_BI_MODULES, powerBiLessonNumber } from "@/lib/power-bi";
 
 /* Quản lý ảnh minh họa cho bài Power BI. Ảnh lưu ở bucket content-images (Supabase Storage), thông tin ở bảng lesson_images. */
 
@@ -12,9 +11,8 @@ const COURSE_KEY = "power-bi";
 
 type LessonImage = { id: string; storage_path: string; image_url: string; caption: string; position: number };
 
-export default function PowerBiImages() {
+export default function PowerBiImages({ lessonId }: { lessonId: string }) {
   const [supabase] = useState(() => createSupabaseBrowserClient());
-  const [lessonId, setLessonId] = useState(POWER_BI_LESSONS[0]?.id ?? "");
   const [images, setImages] = useState<LessonImage[]>([]);
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,7 +96,6 @@ export default function PowerBiImages() {
   }
 
   const inputCls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950";
-  const lesson = POWER_BI_LESSONS.find((l) => l.id === lessonId);
 
   return (
     <section className="space-y-5">
@@ -107,19 +104,6 @@ export default function PowerBiImages() {
       {message && <p className={`text-sm ${message.ok ? "text-emerald-600" : "text-rose-600"}`}>{message.text}</p>}
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <label className="mb-1 block text-sm font-semibold text-slate-900 dark:text-white">Chọn bài</label>
-        <select value={lessonId} onChange={(e) => setLessonId(e.target.value)} className={inputCls}>
-          {POWER_BI_MODULES.map((m) => (
-            <optgroup key={m.number} label={`Module ${m.number}: ${m.title}`}>
-              {POWER_BI_LESSONS.filter((l) => l.module === m.number).map((l) => (
-                <option key={l.id} value={l.id}>
-                  {powerBiLessonNumber(l)}. {l.title}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-
         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
           <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Chú thích (không bắt buộc)" className={inputCls} />
           <label className={`cursor-pointer rounded-lg px-4 py-2 text-center text-sm font-semibold text-white ${busy ? "bg-slate-400" : "bg-sky-600 hover:bg-sky-700"}`}>
@@ -142,7 +126,7 @@ export default function PowerBiImages() {
 
       <div className="space-y-3">
         <p className="text-sm font-semibold text-slate-900 dark:text-white">
-          {lesson ? `Bài ${powerBiLessonNumber(lesson)}: ${lesson.title}` : ""} — {images.length} ảnh
+          Hình minh họa — {images.length} ảnh
         </p>
         {images.length === 0 && <p className="text-sm text-slate-500">Bài này chưa có ảnh.</p>}
         <ul className="grid gap-4 sm:grid-cols-2">

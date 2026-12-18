@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { POWER_BI_LESSONS, POWER_BI_MODULES, getPowerBiLesson, powerBiLessonNumber } from "@/lib/power-bi";
+import { POWER_BI_LESSONS, POWER_BI_MODULES } from "@/lib/power-bi";
+import { getPowerBiLessons } from "@/lib/power-bi/db";
 import { Section } from "@/components/ui";
 import LessonSidebar from "@/components/LessonSidebar";
 import LessonHeader from "@/components/LessonHeader";
 import PowerBiLessonImages from "@/components/PowerBiLessonImages";
 
 // Chỉ dựng các bài có trong danh sách; mã bài khác trả về 404.
+// Nội dung bài lấy từ database; tối đa 60 giây sau khi admin sửa thì trang cập nhật.
+export const revalidate = 60;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -15,12 +18,12 @@ export function generateStaticParams() {
 
 export default async function PowerBiLessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const lesson = getPowerBiLesson(id);
-  if (!lesson) notFound();
-
-  const idx = POWER_BI_LESSONS.findIndex((l) => l.id === id);
-  const prev = POWER_BI_LESSONS[idx - 1];
-  const next = POWER_BI_LESSONS[idx + 1];
+  const lessons = await getPowerBiLessons();
+  const idx = lessons.findIndex((l) => l.id === id);
+  if (idx < 0) notFound();
+  const lesson = lessons[idx];
+  const prev = lessons[idx - 1];
+  const next = lessons[idx + 1];
   const moduleTitle = POWER_BI_MODULES.find((m) => m.number === lesson.module)?.title ?? "";
 
   return (
@@ -28,7 +31,7 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
       <LessonSidebar
         heading="Danh sách bài học"
         modules={POWER_BI_MODULES.map((m) => ({ number: m.number, label: `Module ${m.number}`, title: m.title }))}
-        lessons={POWER_BI_LESSONS.map((x) => ({ id: x.id, number: powerBiLessonNumber(x), title: x.title, module: x.module, minutes: x.minutes }))}
+        lessons={lessons.map((x, i) => ({ id: x.id, number: i + 1, title: x.title, module: x.module, minutes: x.minutes }))}
         currentId={id}
         hrefBase="/power-bi"
       />
@@ -37,13 +40,13 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
         <LessonHeader
           course={{ title: "Power BI", href: "/power-bi" }}
           moduleLabel={`Module ${lesson.module}: ${moduleTitle}`}
-          number={powerBiLessonNumber(lesson)}
+          number={idx + 1}
           title={lesson.title}
           minutes={lesson.minutes}
           level="Beginner"
           access={{ label: "Miễn phí", tone: "green" }}
-          totalLessons={POWER_BI_LESSONS.length}
-          totalMinutes={POWER_BI_LESSONS.reduce((s, x) => s + x.minutes, 0)}
+          totalLessons={lessons.length}
+          totalMinutes={lessons.reduce((s, x) => s + x.minutes, 0)}
         />
 
         <div className="mt-8 space-y-10">
@@ -119,14 +122,14 @@ export default async function PowerBiLessonPage({ params }: { params: Promise<{ 
         <div className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">
           {prev ? (
             <Link href={`/power-bi/${prev.id}`} className="font-medium text-sky-600 hover:underline dark:text-sky-400">
-              ← {powerBiLessonNumber(prev)}. {prev.title}
+              ← {idx}. {prev.title}
             </Link>
           ) : (
             <span />
           )}
           {next ? (
             <Link href={`/power-bi/${next.id}`} className="text-right font-medium text-sky-600 hover:underline dark:text-sky-400">
-              {powerBiLessonNumber(next)}. {next.title} →
+              {idx + 2}. {next.title} →
             </Link>
           ) : (
             <span />
