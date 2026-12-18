@@ -1,0 +1,135 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { POWER_BI_LESSONS, POWER_BI_MODULES, getPowerBiLesson, powerBiLessonNumber } from "@/lib/power-bi";
+import { Section } from "@/components/ui";
+import LessonSidebar from "@/components/LessonSidebar";
+import LessonHeader from "@/components/LessonHeader";
+
+// Chỉ dựng các bài có trong danh sách; mã bài khác trả về 404.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return POWER_BI_LESSONS.map((l) => ({ id: l.id }));
+}
+
+export default async function PowerBiLessonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const lesson = getPowerBiLesson(id);
+  if (!lesson) notFound();
+
+  const idx = POWER_BI_LESSONS.findIndex((l) => l.id === id);
+  const prev = POWER_BI_LESSONS[idx - 1];
+  const next = POWER_BI_LESSONS[idx + 1];
+  const moduleTitle = POWER_BI_MODULES.find((m) => m.number === lesson.module)?.title ?? "";
+
+  return (
+    <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <LessonSidebar
+        heading="Danh sách bài học"
+        modules={POWER_BI_MODULES.map((m) => ({ number: m.number, label: `Module ${m.number}`, title: m.title }))}
+        lessons={POWER_BI_LESSONS.map((x) => ({ id: x.id, number: powerBiLessonNumber(x), title: x.title, module: x.module, minutes: x.minutes }))}
+        currentId={id}
+        hrefBase="/power-bi"
+      />
+
+      <article className="min-w-0 max-w-3xl">
+        <LessonHeader
+          course={{ title: "Power BI", href: "/power-bi" }}
+          moduleLabel={`Module ${lesson.module}: ${moduleTitle}`}
+          number={powerBiLessonNumber(lesson)}
+          title={lesson.title}
+          minutes={lesson.minutes}
+          level="Beginner"
+          access={{ label: "Miễn phí", tone: "green" }}
+          totalLessons={POWER_BI_LESSONS.length}
+          totalMinutes={POWER_BI_LESSONS.reduce((s, x) => s + x.minutes, 0)}
+        />
+
+        <div className="mt-8 space-y-10">
+          <Section title="Mục tiêu">
+            <ul className="list-disc space-y-1 pl-6">
+              {lesson.objectives.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section title="Kiến thức cần có">
+            <p className="leading-relaxed">{lesson.prerequisites}</p>
+          </Section>
+
+          <Section title="Giải thích">
+            <div className="space-y-3">
+              {lesson.explanation.map((p) => (
+                <p key={p} className="leading-relaxed">{p}</p>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Tình huống nhà máy">
+            <p className="leading-relaxed">{lesson.factory}</p>
+          </Section>
+
+          <Section title="Bài tập">
+            <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+              Dữ liệu thực hành:{" "}
+              <a href="/data/nova_manufacturing_daily.csv" className="font-medium text-sky-600 hover:underline dark:text-sky-400">
+                nova_manufacturing_daily.csv
+              </a>
+            </p>
+            <div className="space-y-4">
+              {lesson.practice.map((p, i) => (
+                <div key={p.question} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                  <p className="font-semibold text-slate-900 dark:text-white">
+                    Bài {i + 1}: {p.question}
+                  </p>
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">Gợi ý</summary>
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{p.hint}</p>
+                  </details>
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">Xem đáp án</summary>
+                    <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{p.solution}</p>
+                  </details>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Lỗi thường gặp">
+            <ul className="list-disc space-y-2 pl-6">
+              {lesson.mistakes.map((m) => (
+                <li key={m} className="leading-relaxed">{m}</li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section title="Tóm tắt">
+            <ul className="list-disc space-y-1 pl-6">
+              {lesson.summary.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </Section>
+        </div>
+
+        <div className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">
+          {prev ? (
+            <Link href={`/power-bi/${prev.id}`} className="font-medium text-sky-600 hover:underline dark:text-sky-400">
+              ← {powerBiLessonNumber(prev)}. {prev.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link href={`/power-bi/${next.id}`} className="text-right font-medium text-sky-600 hover:underline dark:text-sky-400">
+              {powerBiLessonNumber(next)}. {next.title} →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
+      </article>
+    </div>
+  );
+}
