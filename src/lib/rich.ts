@@ -18,7 +18,12 @@ function escapeText(s: string): string {
 /** Giữ lại các thẻ định dạng cơ bản, bỏ mọi thẻ và thuộc tính khác. */
 export function sanitizeRich(html: string): string {
   const noScripts = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "");
-  return noScripts.replace(/<\/?([a-zA-Z0-9]+)([^>]*)>/g, (match, rawTag: string, attrs: string) => {
+  // Ô soạn thảo (contentEditable) bấm Enter sinh ra <div>; đổi thành xuống dòng để không bị dính chữ.
+  const withBreaks = noScripts
+    .replace(/<div[^>]*>\s*<br\s*\/?>\s*<\/div>/gi, "<br>")
+    .replace(/<div[^>]*>/gi, "<br>")
+    .replace(/<\/div>/gi, "");
+  return withBreaks.replace(/<\/?([a-zA-Z0-9]+)([^>]*)>/g, (match, rawTag: string, attrs: string) => {
     const tag = rawTag.toLowerCase();
     if (!ALLOWED.has(tag)) return "";
     if (match.startsWith("</")) return tag === "br" || tag === "img" ? "" : `</${tag}>`;
