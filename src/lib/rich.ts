@@ -48,7 +48,8 @@ export function renderRichHtml(text: string): string {
   const lines = text.split("\n").map((line) => {
     const img = line.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (img) return `<img src="${escapeAttr(img[2])}" alt="${escapeAttr(img[1])}">`;
-    return escapeText(line);
+    // &nbsp; do ô soạn thảo sinh ra khi gõ dấu cách; trong văn bản thuần thì đổi lại thành dấu cách, nếu không sẽ hiện nguyên chữ "&nbsp;".
+    return escapeText(line.replace(/&nbsp;/gi, " "));
   });
   return sanitizeRich(lines.join("<br>"));
 }
