@@ -29,6 +29,8 @@ const inputCls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 t
 const labelCls = "mb-1 block text-sm font-semibold text-slate-900 dark:text-white";
 const addBtnCls = "rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300";
 const removeCls = "text-xs font-semibold text-rose-600 hover:underline";
+/* Bấm Xóa không làm ô đang gõ mất tiêu điểm: tránh lưu nội dung cũ đè lên danh sách vừa xóa. */
+const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
 
 /* Mục có chữ hoặc ảnh thì giữ lại; mục trống thì bỏ khi lưu. */
 const isBlank = (html: string) => !/<img/i.test(html) && !html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
@@ -64,7 +66,7 @@ function RichList({ label, items, onChange, itemLabel }: { label: string; items:
             <span className="text-xs font-semibold text-slate-500">
               {itemLabel} {i + 1}
             </span>
-            <button type="button" onClick={() => onChange(items.filter((_, idx) => idx !== i))} className={removeCls}>
+            <button type="button" onClick={() => onChange(items.filter((_, idx) => idx !== i))} className={removeCls} onMouseDown={keepFocus}>
               Xóa
             </button>
           </div>
@@ -219,7 +221,7 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
               <div key={i} className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500">Bài tập {i + 1}</span>
-                  <button type="button" onClick={() => setField("practice", draft.practice.filter((_, idx) => idx !== i))} className={removeCls}>
+                  <button type="button" onClick={() => setField("practice", draft.practice.filter((_, idx) => idx !== i))} className={removeCls} onMouseDown={keepFocus}>
                     Xóa
                   </button>
                 </div>
@@ -248,7 +250,7 @@ export default function PowerBiLessonEditor({ lessonId }: { lessonId: string }) 
               <div key={qi} className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500">Câu {qi + 1}</span>
-                  <button type="button" onClick={() => setField("quiz", draft.quiz.filter((_, idx) => idx !== qi))} className={removeCls}>
+                  <button type="button" onClick={() => setField("quiz", draft.quiz.filter((_, idx) => idx !== qi))} className={removeCls} onMouseDown={keepFocus}>
                     Xóa
                   </button>
                 </div>
