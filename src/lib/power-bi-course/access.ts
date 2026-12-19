@@ -4,7 +4,7 @@ import { PASS_RATIO } from "./types";
 type LessonRef = { id: string; module: number };
 
 /* Quy tắc mở khóa, dùng chung cho server và trình duyệt (không phụ thuộc DOM).
-   - Bài đầu tiên luôn mở. Mỗi bài mở khi bài liền trước đã đạt (bài đầu module kế tiếp cần bài cuối module trước đã đạt).
+   - Mọi bài học đều mở, không cần đạt bài kiểm tra của bài trước.
    - Bài tập n mở khi mọi bài của module n đã đạt.
    - Cấp độ k của bài tập mở khi cấp độ k-1 đã hoàn thành (cấp 1 mở ngay khi bài tập mở). */
 
@@ -19,10 +19,9 @@ export function minCorrect(total: number): number {
   return Math.ceil(total * PASS_RATIO);
 }
 
-export function lessonUnlocked(lessons: LessonRef[], lessonId: string, passedIds: Set<string>): boolean {
-  const idx = lessons.findIndex((l) => l.id === lessonId);
-  if (idx <= 0) return idx === 0;
-  return passedIds.has(lessons[idx - 1].id);
+/** Bài học luôn mở (không khóa tuần tự). Tham số giữ nguyên để các nơi gọi không phải đổi. */
+export function lessonUnlocked(_lessons: LessonRef[], _lessonId: string, _passedIds: Set<string>): boolean {
+  return true;
 }
 
 export function exerciseUnlocked(lessons: LessonRef[], exercise: Pick<PbiExercise, "module">, passedIds: Set<string>): boolean {
