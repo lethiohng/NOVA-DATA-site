@@ -30,7 +30,7 @@ export default function FreeItemsAdmin() {
 
   async function load() {
     const [cats, arts, projs, exs, fr] = await Promise.all([
-      supabase.from("categories").select("id, slug, category_translations(language_code, title)").neq("slug", "sql-database").order("slug"),
+      supabase.from("categories").select("id, slug, category_translations(language_code, title)").order("slug"),
       supabase.from("content_items").select("id, slug, category_id, position, content_translations(language_code, title)").order("slug"),
       supabase.from("projects").select("slug, position, project_translations(language_code, title)").order("position"),
       supabase.from("exercises").select("id, title_vi, level, position").eq("exercise_type", "SQL").order("position"),

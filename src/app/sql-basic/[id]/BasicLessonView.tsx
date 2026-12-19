@@ -13,7 +13,8 @@ import { lessonKey, useAccess } from "@/lib/use-access";
 import LessonSidebar from "@/components/LessonSidebar";
 import LessonHeader from "@/components/LessonHeader";
 import type { BasicLesson, BasicLessonEn } from "@/lib/sql-basic/types";
-import { BASIC_LESSONS, BASIC_MODULES, lessonNumber, moduleNumber } from "@/lib/sql-basic";
+import { BASIC_MODULES, moduleNumber } from "@/lib/sql-basic";
+import { renderRichHtml } from "@/lib/rich";
 import { BASIC_EN, BASIC_MODULES_EN } from "@/lib/sql-basic/en";
 
 type SampleTable = { table: string; columns: { name: string; type: string }[]; rows: string[][] };
@@ -68,17 +69,21 @@ const LABELS = {
 /* Nội dung bài học SQL Basic, hiển thị theo ngôn ngữ đang chọn. Bản tiếng Anh lấy từ BASIC_EN, thiếu thì dùng tiếng Việt. */
 export default function BasicLessonView({
   lesson,
+  lessons,
   prev,
   next,
   samples,
 }: {
   lesson: BasicLesson;
+  lessons: BasicLesson[]; // toàn bộ 27 bài, theo thứ tự (từ database)
   prev?: BasicLesson;
   next?: BasicLesson;
   samples: SampleTable[];
 }) {
   const { lang } = useLang();
   const L = LABELS[lang];
+  const numberOf = (l: BasicLesson) => lessons.findIndex((x) => x.id === l.id) + 1;
+  const rich = (text: string) => ({ __html: renderRichHtml(text) }); // nội dung có định dạng (HTML lọc sẵn) hoặc văn bản thuần cũ
   const en: BasicLessonEn | undefined = BASIC_EN[lesson.id];
   const isEn = lang === "en" && Boolean(en);
 
@@ -123,7 +128,7 @@ export default function BasicLessonView({
       <LessonSidebar
         heading={L.sidebar}
         modules={BASIC_MODULES.map((m) => ({ number: m.number, label: `${L.module} ${moduleNumber(m.number)}`, title: moduleTitle(m.number) ?? m.title }))}
-        lessons={BASIC_LESSONS.map((x) => ({ id: x.id, number: lessonNumber(x), title: lessonTitle(x), module: x.module, minutes: x.minutes }))}
+        lessons={lessons.map((x) => ({ id: x.id, number: numberOf(x), title: lessonTitle(x), module: x.module, minutes: x.minutes }))}
         currentId={lesson.id}
         hrefBase="/sql-basic"
       />
@@ -133,13 +138,13 @@ export default function BasicLessonView({
           lang={lang}
           course={{ title: "SQL Basic", href: "/sql-basic" }}
           moduleLabel={`${L.module} ${moduleNumber(lesson.module)}`}
-          number={lessonNumber(lesson)}
+          number={numberOf(lesson)}
           title={title}
           minutes={lesson.minutes}
           level="Beginner"
           access={{ label: lang === "en" ? "Free" : "Miễn phí", tone: "green" }}
-          totalLessons={BASIC_LESSONS.length}
-          totalMinutes={BASIC_LESSONS.reduce((s, x) => s + x.minutes, 0)}
+          totalLessons={lessons.length}
+          totalMinutes={lessons.reduce((s, x) => s + x.minutes, 0)}
         />
         <div className="mt-6">
           <LessonDoneButton courseKey="sql-basic" lessonId={lesson.id} />
@@ -153,19 +158,19 @@ export default function BasicLessonView({
           <Section title={L.objectives}>
             <ul className="list-disc space-y-1 pl-6">
               {objectives.map((o) => (
-                <li key={o}>{o}</li>
+                <li key={o} dangerouslySetInnerHTML={rich(o)} />
               ))}
             </ul>
           </Section>
 
           <Section title={L.prerequisites}>
-            <p className="leading-relaxed">{prerequisites}</p>
+            <div className="leading-relaxed" dangerouslySetInnerHTML={rich(prerequisites)} />
           </Section>
 
           <Section title={L.explanation}>
             <div className="space-y-3">
               {explanation.map((p) => (
-                <p key={p} className="leading-relaxed">{p}</p>
+                <div key={p} className="leading-relaxed" dangerouslySetInnerHTML={rich(p)} />
               ))}
             </div>
           </Section>
@@ -178,13 +183,13 @@ export default function BasicLessonView({
             <CodeBlock code={lesson.example.sql} />
             <ul className="mt-4 list-disc space-y-1 pl-6 text-sm text-slate-700 dark:text-slate-300">
               {exampleExplain.map((e) => (
-                <li key={e}>{e}</li>
+                <li key={e} dangerouslySetInnerHTML={rich(e)} />
               ))}
             </ul>
           </Section>
 
           <Section title={L.factory}>
-            <p className="leading-relaxed">{factory}</p>
+            <div className="leading-relaxed" dangerouslySetInnerHTML={rich(factory)} />
           </Section>
 
           <Section title={L.exercises}>
@@ -237,7 +242,7 @@ export default function BasicLessonView({
                   </div>
                   <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">{L.hint}</summary>
-                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{p.hint}</p>
+                    <div className="mt-2 text-sm text-slate-600 dark:text-slate-400" dangerouslySetInnerHTML={rich(p.hint)} />
                   </details>
                   <details className="mt-2">
                     <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">{L.solution}</summary>
@@ -253,7 +258,7 @@ export default function BasicLessonView({
           <Section title={L.mistakes}>
             <ul className="list-disc space-y-2 pl-6">
               {mistakes.map((m) => (
-                <li key={m} className="leading-relaxed">{m}</li>
+                <li key={m} className="leading-relaxed" dangerouslySetInnerHTML={rich(m)} />
               ))}
             </ul>
           </Section>
@@ -261,7 +266,7 @@ export default function BasicLessonView({
           <Section title={L.summary}>
             <ul className="list-disc space-y-1 pl-6">
               {summary.map((s) => (
-                <li key={s}>{s}</li>
+                <li key={s} dangerouslySetInnerHTML={rich(s)} />
               ))}
             </ul>
           </Section>
@@ -272,14 +277,14 @@ export default function BasicLessonView({
         <div className="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-800">
           {prev ? (
             <Link href={`/sql-basic/${prev.id}`} className="font-medium text-sky-600 hover:underline dark:text-sky-400">
-              ← {lessonNumber(prev)}. {lessonTitle(prev)}
+              ← {numberOf(prev)}. {lessonTitle(prev)}
             </Link>
           ) : (
             <span />
           )}
           {next ? (
             <Link href={`/sql-basic/${next.id}`} className="text-right font-medium text-sky-600 hover:underline dark:text-sky-400">
-              {lessonNumber(next)}. {lessonTitle(next)} →
+              {numberOf(next)}. {lessonTitle(next)} →
             </Link>
           ) : (
             <span />

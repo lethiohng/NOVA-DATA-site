@@ -50,7 +50,7 @@ function toDraft(r: LessonRow): Draft {
 }
 
 /* Danh sách các ô soạn thảo: thêm, xóa từng mục. */
-function RichList({ label, items, onChange, itemLabel }: { label: string; items: string[]; onChange: (items: string[]) => void; itemLabel: string }) {
+export function RichList({ label, items, onChange, itemLabel }: { label: string; items: string[]; onChange: (items: string[]) => void; itemLabel: string }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">

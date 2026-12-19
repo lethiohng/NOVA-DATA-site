@@ -13,6 +13,7 @@
     "manufacturing:csv": "tsx scripts/manufacturing/export-csv.ts",
     "manufacturing:sql": "tsx scripts/manufacturing/export-sql.ts",
     "powerbi:seed": "tsx --env-file=.env.local scripts/powerbi/seed-lessons.ts",
+    "sqlbasic:seed": "tsx --env-file=.env.local scripts/sql-basic/seed-lessons.ts",
     "powerbi:excel": "tsx scripts/powerbi/generate-excel.ts"
   },
   "dependencies": {
