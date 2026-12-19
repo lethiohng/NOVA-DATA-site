@@ -1,16 +1,21 @@
 import Link from "next/link";
-import { INTERMEDIATE_LESSONS, INTERMEDIATE_MODULES, intermediateLessonNumber, intermediateModuleNumber } from "@/lib/sql-intermediate";
+import { INTERMEDIATE_MODULES, intermediateModuleNumber } from "@/lib/sql-intermediate";
 import { PageHeader, Section } from "@/components/ui";
 import { DatasetNote } from "@/components/DatasetNote";
 import LessonList from "@/components/LessonList";
+import { getCourseLessons } from "@/lib/sql-courses/db";
 
-export default function SqlIntermediatePage() {
+// Danh sách bài lấy từ database; tối đa 60 giây sau khi admin lưu thì trang cập nhật.
+export const revalidate = 60;
+
+export default async function SqlIntermediatePage() {
+  const lessons = await getCourseLessons("sql-intermediate");
   return (
     <>
       <PageHeader
         eyebrow="SQL · Intermediate"
         title="SQL Intermediate"
-        description={`${INTERMEDIATE_LESSONS.length} bài học SQL trung cấp trên bộ dữ liệu NOVA MANUFACTURING: JOIN, subquery, CTE, hàm và window function.`}
+        description={`${lessons.length} bài học SQL trung cấp trên bộ dữ liệu NOVA MANUFACTURING: JOIN, subquery, CTE, hàm và window function.`}
       />
 
       <DatasetNote />
@@ -20,13 +25,15 @@ export default function SqlIntermediatePage() {
           <p className="mb-4 text-slate-600 dark:text-slate-400">{m.description}</p>
           <LessonList
             courseKey="sql-intermediate"
-            items={INTERMEDIATE_LESSONS.filter((l) => l.module === m.number).map((l) => ({
-              id: l.id,
-              href: `/sql-intermediate/${l.id}`,
-              number: intermediateLessonNumber(l),
-              title: l.title,
-              minutes: l.minutes,
-            }))}
+            items={lessons
+              .filter((l) => l.module === m.number)
+              .map((l) => ({
+                id: l.id,
+                href: `/sql-intermediate/${l.id}`,
+                number: lessons.indexOf(l) + 1,
+                title: l.title,
+                minutes: l.minutes,
+              }))}
           />
         </Section>
       ))}

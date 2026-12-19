@@ -13,6 +13,7 @@ import LessonHeader from "@/components/LessonHeader";
 import { sqlSyntaxEn } from "@/lib/sql-syntax-en";
 import type { SqlLessonEn } from "@/lib/sql-lesson-en";
 import { formatVnd } from "@/lib/content";
+import { renderRichHtml } from "@/lib/rich";
 
 /* Dữ liệu tối thiểu của một bài SQL có phí (Intermediate, Advanced), tương thích với IntermediateLesson và AdvancedLesson. */
 export type PremiumLessonData = {
@@ -131,6 +132,7 @@ export default function SqlPremiumLessonView({
   }));
 
   const navTitle = (x: NavItem) => (lang === "en" ? x.titleEn : x.title);
+  const rich = (text: string) => ({ __html: renderRichHtml(text) }); // nội dung có định dạng (HTML lọc sẵn) hoặc văn bản thuần cũ
 
   return (
     <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
@@ -168,19 +170,19 @@ export default function SqlPremiumLessonView({
             <Section title={L.objectives}>
               <ul className="list-disc space-y-1 pl-6">
                 {objectives.map((o) => (
-                  <li key={o}>{o}</li>
+                  <li key={o} dangerouslySetInnerHTML={rich(o)} />
                 ))}
               </ul>
             </Section>
 
             <Section title={L.prerequisites}>
-              <p className="leading-relaxed">{prerequisites}</p>
+              <div className="leading-relaxed" dangerouslySetInnerHTML={rich(prerequisites)} />
             </Section>
 
             <Section title={L.explanation}>
               <div className="space-y-3">
                 {explanation.map((p) => (
-                  <p key={p} className="leading-relaxed">{p}</p>
+                  <div key={p} className="leading-relaxed" dangerouslySetInnerHTML={rich(p)} />
                 ))}
               </div>
             </Section>
@@ -193,13 +195,13 @@ export default function SqlPremiumLessonView({
               <CodeBlock code={lesson.example.sql} />
               <ul className="mt-4 list-disc space-y-1 pl-6 text-sm text-slate-700 dark:text-slate-300">
                 {exampleExplain.map((e) => (
-                  <li key={e}>{e}</li>
+                  <li key={e} dangerouslySetInnerHTML={rich(e)} />
                 ))}
               </ul>
             </Section>
 
             <Section title={L.factory}>
-              <p className="leading-relaxed">{factory}</p>
+              <div className="leading-relaxed" dangerouslySetInnerHTML={rich(factory)} />
             </Section>
 
             <Section title={L.exercises}>
@@ -252,7 +254,7 @@ export default function SqlPremiumLessonView({
                     </div>
                     <details className="mt-3">
                       <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">{L.hint}</summary>
-                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{p.hint}</p>
+                      <div className="mt-2 text-sm text-slate-600 dark:text-slate-400" dangerouslySetInnerHTML={rich(p.hint)} />
                     </details>
                     <details className="mt-2">
                       <summary className="cursor-pointer text-sm font-medium text-sky-600 dark:text-sky-400">{L.solution}</summary>
@@ -268,7 +270,7 @@ export default function SqlPremiumLessonView({
             <Section title={L.mistakes}>
               <ul className="list-disc space-y-2 pl-6">
                 {mistakes.map((m) => (
-                  <li key={m} className="leading-relaxed">{m}</li>
+                  <li key={m} className="leading-relaxed" dangerouslySetInnerHTML={rich(m)} />
                 ))}
               </ul>
             </Section>
@@ -276,7 +278,7 @@ export default function SqlPremiumLessonView({
             <Section title={L.summary}>
               <ul className="list-disc space-y-1 pl-6">
                 {summary.map((s) => (
-                  <li key={s}>{s}</li>
+                  <li key={s} dangerouslySetInnerHTML={rich(s)} />
                 ))}
               </ul>
             </Section>

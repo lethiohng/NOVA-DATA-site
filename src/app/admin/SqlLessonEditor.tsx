@@ -5,7 +5,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import RichTextEditor from "./RichTextEditor";
 import { RichList } from "./PowerBiLessonEditor";
 
-/* Sửa nội dung từng bài SQL Basic (bảng sql_basic_lessons). Các mục giải thích là ô soạn thảo có định dạng, lưu dưới dạng HTML đã lọc.
+/* Sửa nội dung từng bài SQL (SQL Basic, Intermediate, Advanced). Bảng và mã khóa do component cha truyền vào. Các mục giải thích là ô soạn thảo có định dạng, lưu dưới dạng HTML đã lọc.
    Cú pháp, ví dụ và đáp án là văn bản SQL thuần. Bộ câu hỏi kiểm tra (quiz) giữ nguyên, chưa sửa ở đây. */
 
 type Practice = { question: string; hint: string; solution: string };
@@ -55,7 +55,7 @@ function toDraft(r: LessonRow): Draft {
   };
 }
 
-export default function SqlBasicLessonEditor({ lessonId }: { lessonId: string }) {
+export default function SqlLessonEditor({ table, courseKey, lessonId }: { table: string; courseKey?: string; lessonId: string }) {
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [row, setRow] = useState<LessonRow | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -64,12 +64,12 @@ export default function SqlBasicLessonEditor({ lessonId }: { lessonId: string })
 
   useEffect(() => {
     let alive = true;
-    supabase
-      .from("sql_basic_lessons")
+    const base = supabase
+      .from(table)
       .select("id, module, title, minutes, objectives, prerequisites, explanation, syntax, example, factory, practice, mistakes, summary, next_text")
-      .eq("id", lessonId)
-      .maybeSingle()
-      .then(({ data, error }) => {
+      .eq("id", lessonId);
+    const query = courseKey ? base.eq("course_key", courseKey) : base;
+    query.maybeSingle().then(({ data, error }) => {
         if (!alive) return;
         setMessage(null);
         if (error) {
@@ -90,7 +90,7 @@ export default function SqlBasicLessonEditor({ lessonId }: { lessonId: string })
     return () => {
       alive = false;
     };
-  }, [supabase, lessonId]);
+  }, [supabase, table, courseKey, lessonId]);
 
   function setField<K extends keyof Draft>(key: K, value: Draft[K]) {
     if (draft) setDraft({ ...draft, [key]: value });
@@ -132,7 +132,8 @@ export default function SqlBasicLessonEditor({ lessonId }: { lessonId: string })
     };
     setBusy(true);
     setMessage(null);
-    const { data, error } = await supabase.from("sql_basic_lessons").update(payload).eq("id", lessonId).select("id");
+    const base = supabase.from(table).update(payload).eq("id", lessonId);
+    const { data, error } = await (courseKey ? base.eq("course_key", courseKey) : base).select("id");
     setBusy(false);
     if (error || !data?.length) {
       setMessage({ ok: false, text: error ? error.message : "Không lưu được: không có quyền sửa." });

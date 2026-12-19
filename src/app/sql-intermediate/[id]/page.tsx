@@ -1,20 +1,17 @@
 import { notFound } from "next/navigation";
-import {
-  INTERMEDIATE_LESSONS,
-  INTERMEDIATE_MODULES,
-  getIntermediateLesson,
-  intermediateLessonNumber,
-  intermediateModuleNumber,
-} from "@/lib/sql-intermediate";
+import { INTERMEDIATE_LESSONS, INTERMEDIATE_MODULES } from "@/lib/sql-intermediate";
 import { INTERMEDIATE_EN, INTERMEDIATE_MODULE_TITLES_EN } from "@/lib/sql-intermediate/en";
 import samples from "@/lib/sql-intermediate/sample-tables.json";
 import SqlPremiumLessonView from "@/components/SqlPremiumLessonView";
 import { sqlCourses } from "@/lib/content";
+import { getCourseLessons, type CourseLesson } from "@/lib/sql-courses/db";
 
 type SampleTable = { table: string; columns: { name: string; type: string }[]; rows: string[][] };
 const SAMPLES = samples as Record<string, SampleTable[]>;
 
-// Chỉ dựng các bài có trong danh sách; mã bài khác trả về 404.
+// Chỉ dựng các bài có trong khóa; mã bài khác trả về 404.
+// Nội dung lấy từ database; tối đa 60 giây sau khi admin lưu thì trang cập nhật.
+export const revalidate = 60;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -23,15 +20,14 @@ export function generateStaticParams() {
 
 export default async function SqlIntermediateLessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const lesson = getIntermediateLesson(id);
-  if (!lesson) notFound();
+  const lessons = await getCourseLessons("sql-intermediate");
+  const idx = lessons.findIndex((l) => l.id === id);
+  if (idx < 0) notFound();
+  const lesson = lessons[idx];
 
-  const idx = INTERMEDIATE_LESSONS.findIndex((l) => l.id === id);
-  const prev = INTERMEDIATE_LESSONS[idx - 1];
-  const next = INTERMEDIATE_LESSONS[idx + 1];
-  const navOf = (x: (typeof INTERMEDIATE_LESSONS)[number]) => ({
+  const navOf = (x: CourseLesson, i: number) => ({
     id: x.id,
-    number: intermediateLessonNumber(x),
+    number: i + 1,
     title: x.title,
     titleEn: INTERMEDIATE_EN[x.id]?.title ?? x.title,
   });
@@ -44,20 +40,20 @@ export default async function SqlIntermediateLessonPage({ params }: { params: Pr
       price={sqlCourses.Intermediate.price}
       lesson={lesson}
       en={INTERMEDIATE_EN[lesson.id]}
-      moduleNo={intermediateModuleNumber(lesson.module)}
-      lessonNumber={intermediateLessonNumber(lesson)}
-      prev={prev ? navOf(prev) : undefined}
-      next={next ? navOf(next) : undefined}
-      lessons={INTERMEDIATE_LESSONS.map((x) => ({ ...navOf(x), module: x.module, minutes: x.minutes }))}
+      moduleNo={lesson.module - 6}
+      lessonNumber={idx + 1}
+      prev={idx > 0 ? navOf(lessons[idx - 1], idx - 1) : undefined}
+      next={idx < lessons.length - 1 ? navOf(lessons[idx + 1], idx + 1) : undefined}
+      lessons={lessons.map((x, i) => ({ ...navOf(x, i), module: x.module, minutes: x.minutes }))}
       modules={INTERMEDIATE_MODULES.map((m) => ({
         number: m.number,
-        no: intermediateModuleNumber(m.number),
+        no: m.number - 6,
         title: m.title,
         titleEn: INTERMEDIATE_MODULE_TITLES_EN[m.number] ?? m.title,
       }))}
       samples={SAMPLES[lesson.id] ?? []}
-      totalLessons={INTERMEDIATE_LESSONS.length}
-      totalMinutes={INTERMEDIATE_LESSONS.reduce((s, x) => s + x.minutes, 0)}
+      totalLessons={lessons.length}
+      totalMinutes={lessons.reduce((s, x) => s + x.minutes, 0)}
     />
   );
 }

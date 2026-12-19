@@ -8,8 +8,9 @@ import LessonVideos from "./LessonVideos";
 import PowerBiImages from "./PowerBiImages";
 import PowerBiLessonEditor from "./PowerBiLessonEditor";
 import PowerBiLessonTree from "./PowerBiLessonTree";
-import SqlBasicLessonEditor from "./SqlBasicLessonEditor";
-import SqlBasicLessonTree from "./SqlBasicLessonTree";
+import SqlLessonEditor from "./SqlLessonEditor";
+import SqlLessonTree from "./SqlLessonTree";
+import { SQL_TREES } from "./sqlTrees";
 import { CareerEditor, PracticeEditor } from "./ExtraContent";
 import UsersAdmin from "./UsersAdmin";
 import FreeItemsAdmin from "./FreeItemsAdmin";
@@ -322,7 +323,7 @@ export default function AdminView() {
   const [tab, setTab] = useState<Tab>("articles");
   // Bài Power BI đang sửa (chọn trong danh sách dưới mục Power BI). null = đang sửa bài viết/khóa học.
   const [pbLessonId, setPbLessonId] = useState<string | null>(null);
-  const [sbLessonId, setSbLessonId] = useState<string | null>(null); // bài SQL Basic đang sửa
+  const [sqlSel, setSqlSel] = useState<{ table: string; courseKey?: string; id: string } | null>(null); // bài SQL đang sửa (Basic, Intermediate hoặc Advanced)
   const [articles, setArticles] = useState<ArticleRow[]>([]);
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [courses, setCourses] = useState<CourseRow[]>([]);
@@ -399,8 +400,7 @@ export default function AdminView() {
 
   function openArticle(row: ArticleRow) {
     setPbLessonId(null);
-    setSbLessonId(null);
-    setSbLessonId(null);
+    setSqlSel(null);
     const pick = (lang: Lang): LangForm => {
       const t = row.content_translations.find((x) => x.language_code === lang);
       return { title: t?.title ?? "", summary: t?.summary ?? "", draft: toDraft(t?.sections) };
@@ -738,18 +738,23 @@ export default function AdminView() {
         <div className="space-y-2 lg:col-span-1">
           {tab === "articles" && (
             <>
-              <div className="rounded-xl border border-sky-200 p-1.5 dark:border-slate-700">
-                <p className="px-1.5 pb-1 text-xs font-semibold text-sky-700 dark:text-sky-300">Bài trong khóa SQL Basic</p>
-                <SqlBasicLessonTree
-                  selectedId={sbLessonId}
-                  onPick={(id) => {
-                    setPbLessonId(null);
-                    setEditing(null);
-                    setArtForm(null);
-                    setSbLessonId(id);
-                  }}
-                />
-              </div>
+              {SQL_TREES.map((t) => (
+                <div key={t.key} className="rounded-xl border border-sky-200 p-1.5 dark:border-slate-700">
+                  <p className="px-1.5 pb-1 text-xs font-semibold text-sky-700 dark:text-sky-300">Bài trong khóa {t.title}</p>
+                  <SqlLessonTree
+                    table={t.table}
+                    courseKey={t.courseKey}
+                    modules={t.modules}
+                    selectedId={sqlSel && sqlSel.table === t.table && sqlSel.courseKey === t.courseKey ? sqlSel.id : null}
+                    onPick={(id) => {
+                      setPbLessonId(null);
+                      setEditing(null);
+                      setArtForm(null);
+                      setSqlSel({ table: t.table, courseKey: t.courseKey, id });
+                    }}
+                  />
+                </div>
+              ))}
               <input
                 value={artSearch}
                 onChange={(e) => setArtSearch(e.target.value)}
@@ -779,7 +784,7 @@ export default function AdminView() {
                     {g.items.some((a) => a.slug === "power-bi") && (
                       <div className="rounded-xl border border-sky-200 p-1.5 dark:border-slate-700">
                         <p className="px-1.5 pb-1 text-xs font-semibold text-sky-700 dark:text-sky-300">Bài trong khóa Power BI</p>
-                        <PowerBiLessonTree selectedId={pbLessonId} onPick={(id) => { setSbLessonId(null); setPbLessonId(id); }} />
+                        <PowerBiLessonTree selectedId={pbLessonId} onPick={(id) => { setSqlSel(null); setPbLessonId(id); }} />
                       </div>
                     )}
                     {courses.some((c) => c.id === g.key) && (
@@ -870,16 +875,23 @@ export default function AdminView() {
 
         <div className="lg:col-span-2">
           {tab === "courses" && sqlCourse && <LessonVideos course={sqlCourse} />}
-          {sbLessonId && <SqlBasicLessonEditor key={sbLessonId} lessonId={sbLessonId} />}
+          {sqlSel && (
+            <SqlLessonEditor
+              key={`${sqlSel.table}-${sqlSel.courseKey ?? ""}-${sqlSel.id}`}
+              table={sqlSel.table}
+              courseKey={sqlSel.courseKey}
+              lessonId={sqlSel.id}
+            />
+          )}
           {pbLessonId && (
             <div className="space-y-10">
               <PowerBiLessonEditor key={pbLessonId} lessonId={pbLessonId} />
               <PowerBiImages key={`img-${pbLessonId}`} lessonId={pbLessonId} />
             </div>
           )}
-          {!editing && !pbLessonId && !sbLessonId && <p className="text-sm text-slate-500">Chọn một mục bên trái để sửa.</p>}
+          {!editing && !pbLessonId && !sqlSel && <p className="text-sm text-slate-500">Chọn một mục bên trái để sửa.</p>}
 
-          {!pbLessonId && !sbLessonId && editing && artForm && (
+          {!pbLessonId && !sqlSel && editing && artForm && (
             <Section title="Sửa bài viết">
               <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                 <div className="grid gap-4 sm:grid-cols-2">

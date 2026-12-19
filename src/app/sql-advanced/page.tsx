@@ -1,16 +1,21 @@
 import Link from "next/link";
-import { ADVANCED_GROUPS, ADVANCED_LESSONS, ADVANCED_MODULES, advancedLessonNumber } from "@/lib/sql-advanced";
+import { ADVANCED_GROUPS, ADVANCED_MODULES } from "@/lib/sql-advanced";
 import { PageHeader, Section } from "@/components/ui";
 import { DatasetNote } from "@/components/DatasetNote";
 import LessonList from "@/components/LessonList";
+import { getCourseLessons } from "@/lib/sql-courses/db";
 
-export default function SqlAdvancedPage() {
+// Danh sách bài lấy từ database; tối đa 60 giây sau khi admin lưu thì trang cập nhật.
+export const revalidate = 60;
+
+export default async function SqlAdvancedPage() {
+  const lessons = await getCourseLessons("sql-advanced");
   return (
     <>
       <PageHeader
         eyebrow="SQL · Advanced"
         title="SQL Advanced"
-        description={`${ADVANCED_LESSONS.length} bài học SQL nâng cao trên bộ dữ liệu NOVA MANUFACTURING: truy vấn phức tạp, xử lý dữ liệu, mô hình hóa và bài toán BI sản xuất thực tế.`}
+        description={`${lessons.length} bài học SQL nâng cao trên bộ dữ liệu NOVA MANUFACTURING: truy vấn phức tạp, xử lý dữ liệu, mô hình hóa và bài toán BI sản xuất thực tế.`}
       />
 
       <DatasetNote />
@@ -25,13 +30,15 @@ export default function SqlAdvancedPage() {
               <p className="mb-4 text-slate-600 dark:text-slate-400">{m.description}</p>
               <LessonList
                 courseKey="sql-advanced"
-                items={ADVANCED_LESSONS.filter((l) => l.module === m.number).map((l) => ({
-                  id: l.id,
-                  href: `/sql-advanced/${l.id}`,
-                  number: advancedLessonNumber(l),
-                  title: l.title,
-                  minutes: l.minutes,
-                }))}
+                items={lessons
+                  .filter((l) => l.module === m.number)
+                  .map((l) => ({
+                    id: l.id,
+                    href: `/sql-advanced/${l.id}`,
+                    number: lessons.indexOf(l) + 1,
+                    title: l.title,
+                    minutes: l.minutes,
+                  }))}
               />
             </Section>
           ))}
