@@ -9,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import type { PbiLesson, PbiModule } from "@/lib/power-bi-course/types";
 import { lessonKey, useAccess } from "@/lib/use-access";
 import PaymentBox from "@/components/PaymentBox";
+import LessonDoneButton from "@/components/LessonDoneButton";
 import { POWER_BI_PRICE } from "@/lib/power-bi-course";
 import PbiLessonBody from "./PbiLessonBody";
 
@@ -92,6 +93,7 @@ export default function PbiLessonView({
           lang={lang}
         />
 
+        <LessonDoneButton courseKey={POWER_BI_KEY} lessonId={lesson.id} />
         <div className="mt-8">
           <PowerBiLessonImages lessonId={lesson.id} />
           <PbiLessonBody

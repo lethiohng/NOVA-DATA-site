@@ -162,14 +162,10 @@ export default function PbiLessonBody({ lesson, outline }: { lesson: PbiLesson; 
       </Section>
 
       <Section title={en ? "8. Next lesson" : "8. Bài tiếp theo"}>
-        {next && isPassed ? (
+        {next ? (
           <Link href={`/power-bi/${next.id}`} className="font-medium text-sky-600 hover:underline dark:text-sky-400">
             {next.id}. {titleOf(next)} →
           </Link>
-        ) : next ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {en ? "Pass the check in section 6 to unlock the next lesson." : "Đạt kiểm tra ở mục 6 để mở bài tiếp theo."}
-          </p>
         ) : (
           <p className="text-sm text-slate-600 dark:text-slate-400">
             {en ? "You have reached the last lesson of the course." : "Bạn đã đến bài cuối của khóa học."}
@@ -185,7 +181,7 @@ export default function PbiLessonBody({ lesson, outline }: { lesson: PbiLesson; 
         ) : (
           <span />
         )}
-        {next && isPassed ? (
+        {next ? (
           <Link href={`/power-bi/${next.id}`} className="text-right font-medium text-sky-600 hover:underline dark:text-sky-400">
             {next.id}. {titleOf(next)} →
           </Link>

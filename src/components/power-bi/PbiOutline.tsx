@@ -38,8 +38,8 @@ export default function PbiOutline({
               ? "Loading your progress…"
               : "Đang tải tiến độ…"
             : en
-              ? `Passed ${passed.size}/${lessons.length} lessons`
-              : `Đã đạt ${passed.size}/${lessons.length} bài`}
+              ? `Completed ${passed.size}/${lessons.length} lessons`
+              : `Đã học ${passed.size}/${lessons.length} bài`}
         </p>
         {!loading && !signedIn && (
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
@@ -81,7 +81,7 @@ export default function PbiOutline({
                       <span className={`font-medium ${open ? "text-slate-900 dark:text-white" : "text-slate-400"}`}>{title}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3 text-sm text-slate-500">
-                      {isPassed && <span className="font-semibold text-emerald-600">{en ? "✓ Passed" : "✓ Đạt"}</span>}
+                      {isPassed && <span className="font-semibold text-emerald-600">{en ? "✓ Completed" : "✓ Đã học"}</span>}
                       {!open && !loading && <span>🔒</span>}
                       <span>{en ? `${l.minutes} min` : `${l.minutes} phút`}</span>
                     </span>
