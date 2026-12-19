@@ -8,6 +8,8 @@ import PowerBiLessonImages from "@/components/PowerBiLessonImages";
 import { useLang } from "@/lib/i18n";
 import type { PbiLesson, PbiModule } from "@/lib/power-bi-course/types";
 import { lessonKey, useAccess } from "@/lib/use-access";
+import PaymentBox from "@/components/PaymentBox";
+import { POWER_BI_PRICE } from "@/lib/power-bi-course";
 import PbiLessonBody from "./PbiLessonBody";
 
 /* Thông tin tối thiểu của mọi bài (dùng cho menu bên trái và chuỗi điều hướng). */
@@ -57,7 +59,8 @@ export default function PbiLessonView({
             </Link>
           </p>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl dark:text-white">{lessonTitle}</h1>
-          <div className="mt-6">
+          <div className="mt-6 space-y-4">
+            <PaymentBox course="PowerBI" price={POWER_BI_PRICE} />
             <LockedNotice />
           </div>
         </div>

@@ -5,7 +5,7 @@ import { newMemo, readCoursePaymentConfig, vietQrUrl } from "@/lib/payment";
 
 export const dynamic = "force-dynamic";
 
-const COURSES = ["Intermediate", "Advanced"] as const;
+const COURSES = ["Intermediate", "Advanced", "PowerBI"] as const;
 
 /* Tạo đơn mua một khóa cho người đang đăng nhập; trả về mã QR và nội dung chuyển khoản. */
 export async function POST(req: Request) {

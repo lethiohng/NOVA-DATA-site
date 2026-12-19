@@ -20,7 +20,7 @@ type SepayPayload = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Đơn lưu tên khóa kiểu "Intermediate"; course_access dùng mã khóa trong bảng courses ("sql-intermediate").
-const ACCESS_KEY: Record<string, string> = { Intermediate: "sql-intermediate", Advanced: "sql-advanced" };
+const ACCESS_KEY: Record<string, string> = { Intermediate: "sql-intermediate", Advanced: "sql-advanced", PowerBI: "power-bi" };
 
 const MAX_SKEW_SECONDS = 300;
 

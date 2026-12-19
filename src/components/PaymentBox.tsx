@@ -14,7 +14,7 @@ type Order = {
 
 /* Thanh toán mua một khóa bằng chuyển khoản. Tạo đơn, hiện mã QR VietQR và đúng nội dung chuyển khoản.
    Khi SePay báo tiền về, hệ thống tự mở khóa; khách bấm "Kiểm tra lại" để xem ngay. */
-export default function PaymentBox({ course, price }: { course: "Intermediate" | "Advanced"; price?: number }) {
+export default function PaymentBox({ course, price }: { course: "Intermediate" | "Advanced" | "PowerBI"; price?: number }) {
   const { lang } = useLang();
   const vi = lang === "vi";
   const [order, setOrder] = useState<Order | null>(null);
