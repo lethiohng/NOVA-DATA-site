@@ -2,6 +2,7 @@
 
 import { useLang } from "@/lib/i18n";
 import { formatVnd, sqlCourses } from "@/lib/content";
+import { POWER_BI_PRICE } from "@/lib/power-bi-course";
 import PaymentBox from "@/components/PaymentBox";
 import ZaloContact from "@/components/ZaloContact";
 
@@ -20,7 +21,7 @@ const T = {
       "Nội dung mới của khóa được thêm vào sau này",
     ],
     help: "Cần hỗ trợ, bạn có thể nhắn Zalo cho Nova Data.",
-    courseNames: { Intermediate: "SQL Intermediate", Advanced: "SQL Advanced" },
+    courseNames: { Intermediate: "SQL Intermediate", Advanced: "SQL Advanced", PowerBI: "Power for beginners" },
   },
   en: {
     title: "Buy a course, learn at your own pace.",
@@ -34,11 +35,13 @@ const T = {
       "New course content added later",
     ],
     help: "Need help? You can message Nova Data on Zalo.",
-    courseNames: { Intermediate: "SQL Intermediate", Advanced: "SQL Advanced" },
+    courseNames: { Intermediate: "SQL Intermediate", Advanced: "SQL Advanced", PowerBI: "Power for beginners" },
   },
 } as const;
 
-const COURSE_KEYS = ["Intermediate", "Advanced"] as const;
+type CourseKey = "Intermediate" | "Advanced" | "PowerBI";
+const COURSE_KEYS: CourseKey[] = ["Intermediate", "Advanced", "PowerBI"];
+const priceOf = (key: CourseKey): number => (key === "PowerBI" ? POWER_BI_PRICE : sqlCourses[key].price ?? 0);
 
 export default function ProView() {
   const { lang } = useLang();
@@ -64,10 +67,10 @@ export default function ProView() {
             <div key={key} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-lg font-semibold text-slate-900 dark:text-white">{c.courseNames[key]}</p>
-                <p className="text-base font-bold text-violet-700 dark:text-violet-300">{formatVnd(sqlCourses[key].price ?? 0)}</p>
+                <p className="text-base font-bold text-violet-700 dark:text-violet-300">{formatVnd(priceOf(key))}</p>
               </div>
               <div className="mt-4">
-                <PaymentBox course={key} price={sqlCourses[key].price} />
+                <PaymentBox course={key} price={priceOf(key)} />
               </div>
             </div>
           ))}
