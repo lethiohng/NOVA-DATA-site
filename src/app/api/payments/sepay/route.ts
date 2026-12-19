@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "@/lib/supabase-service";
 import { findMemo, readCoursePaymentConfig, safeEqual } from "@/lib/payment";
@@ -18,20 +19,38 @@ type SepayPayload = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const MAX_SKEW_SECONDS = 300;
+
+/* Xác thực HMAC-SHA256 theo SePay: chữ ký = HMAC(secret, "{timestamp}.{raw_body}"), gửi trong X-SePay-Signature
+   dạng "sha256=<hex>", timestamp trong X-SePay-Timestamp (giây). Từ chối yêu cầu lệch quá 5 phút. */
+function verifySignature(raw: string, signature: string | null, timestamp: string | null, secret: string): boolean {
+  if (!signature || !timestamp) return false;
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > MAX_SKEW_SECONDS) return false;
+  const expected = "sha256=" + createHmac("sha256", secret).update(`${timestamp}.${raw}`).digest("hex");
+  return safeEqual(signature, expected);
+}
+
 export async function POST(req: Request) {
-  const apiKey = process.env.SEPAY_API_KEY;
+  const secret = process.env.SEPAY_WEBHOOK_SECRET;
   const cfg = readCoursePaymentConfig();
   const service = createSupabaseServiceClient();
-  if (!apiKey || !cfg || !service) {
+  if (!secret || !cfg || !service) {
     return NextResponse.json({ success: false, error: "not configured" }, { status: 503 });
   }
 
-  // SePay gửi "Authorization: Apikey <khóa>" (khóa đặt trong cấu hình webhook của SePay).
-  if (!safeEqual(req.headers.get("authorization") ?? "", `Apikey ${apiKey}`)) {
+  // Đọc body gốc (chuỗi) để kiểm tra chữ ký trước khi parse JSON.
+  const raw = await req.text();
+  if (!verifySignature(raw, req.headers.get("x-sepay-signature"), req.headers.get("x-sepay-timestamp"), secret)) {
     return NextResponse.json({ success: false, error: "unauthorized" }, { status: 401 });
   }
 
-  const body = (await req.json().catch(() => null)) as SepayPayload | null;
+  let body: SepayPayload | null = null;
+  try {
+    body = JSON.parse(raw) as SepayPayload;
+  } catch {
+    body = null;
+  }
   if (!body) return NextResponse.json({ success: false, error: "bad request" }, { status: 400 });
 
   // Chỉ xử lý tiền vào. Các trường hợp khác trả 200 và bỏ qua, để SePay không gửi lại.
