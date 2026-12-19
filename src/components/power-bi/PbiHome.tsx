@@ -35,7 +35,7 @@ export default function PbiHome({
       <PageHeader
         eyebrow="Business Intelligence"
         art={<PowerBiHeaderArt />}
-        title="Power BI Fundamentals"
+        title="Power for beginners"
         description={t({
           vi: "Từ dữ liệu thô đến dashboard sản xuất hoàn chỉnh. Xuyên suốt khóa học là một nhà máy giả lập NOVA MANUFACTURING: bạn làm sạch, mô hình hóa, tính KPI và xuất bản báo cáo trên cùng một bộ dữ liệu. Miễn phí.",
           en: "From raw data to a complete production dashboard. Throughout the course, you work with one simulated factory, NOVA MANUFACTURING: you clean, model, calculate KPIs and publish reports on the same dataset. Free.",

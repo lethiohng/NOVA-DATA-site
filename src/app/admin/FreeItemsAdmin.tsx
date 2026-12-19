@@ -5,6 +5,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { BASIC_LESSONS, lessonNumber as basicNo } from "@/lib/sql-basic";
 import { INTERMEDIATE_LESSONS, intermediateLessonNumber } from "@/lib/sql-intermediate";
 import { ADVANCED_LESSONS, advancedLessonNumber } from "@/lib/sql-advanced";
+import { PBI_LESSONS } from "@/lib/power-bi-course";
 
 /* Admin chọn mục nào mở miễn phí cho tài khoản thường. Mục không được chọn sẽ khóa (trừ Pro hoặc người đã mua khóa). */
 
@@ -16,6 +17,7 @@ const LESSON_COURSES: { key: string; title: string; list: { id: string; number: 
   { key: "sql-basic", title: "SQL Basic", list: BASIC_LESSONS.map((l) => ({ id: l.id, number: String(basicNo(l)), title: l.title })) },
   { key: "sql-intermediate", title: "SQL Intermediate", list: INTERMEDIATE_LESSONS.map((l) => ({ id: l.id, number: String(intermediateLessonNumber(l)), title: l.title })) },
   { key: "sql-advanced", title: "SQL Advanced", list: ADVANCED_LESSONS.map((l) => ({ id: l.id, number: String(advancedLessonNumber(l)), title: l.title })) },
+  { key: "power-bi", title: "Power BI", list: PBI_LESSONS.map((l) => ({ id: l.id, number: l.id, title: l.title })) },
 ];
 
 export default function FreeItemsAdmin() {

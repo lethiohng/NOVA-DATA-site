@@ -1,14 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import LessonSidebar from "@/components/LessonSidebar";
 import LessonHeader from "@/components/LessonHeader";
+import LockedNotice from "@/components/LockedNotice";
 import PowerBiLessonImages from "@/components/PowerBiLessonImages";
 import { useLang } from "@/lib/i18n";
 import type { PbiLesson, PbiModule } from "@/lib/power-bi-course/types";
+import { lessonKey, useAccess } from "@/lib/use-access";
 import PbiLessonBody from "./PbiLessonBody";
 
 /* Thông tin tối thiểu của mọi bài (dùng cho menu bên trái và chuỗi điều hướng). */
 export type LessonNav = { id: string; module: number; title: string; titleEn?: string; minutes: number };
+
+/* Mã khóa Power BI trong bảng free_items (mục loại "lesson" có key "power-bi|<id bài>"). */
+const POWER_BI_KEY = "power-bi";
 
 /* Khung trang bài học Power BI: menu bài, tiêu đề, ảnh minh họa và nội dung. Chọn ngôn ngữ theo nút VI/EN. */
 export default function PbiLessonView({
@@ -35,6 +41,30 @@ export default function PbiLessonView({
   const titleOf = (l: LessonNav) => (en && l.titleEn ? l.titleEn : l.title);
   const lessonTitle = en && lesson.en ? lesson.en.title : lesson.title;
 
+  // Bài không được admin tick miễn phí chỉ dành cho Pro.
+  const access = useAccess();
+  const key = lessonKey(POWER_BI_KEY, lesson.id);
+  const locked = access.ready && access.isLocked("lesson", key, POWER_BI_KEY);
+  const free = access.isFree("lesson", key);
+
+  if (locked) {
+    return (
+      <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="min-w-0 max-w-3xl lg:col-start-2">
+          <p className="text-sm">
+            <Link href="/power-bi" className="text-slate-500 hover:text-sky-600">
+              ← Power BI
+            </Link>
+          </p>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl dark:text-white">{lessonTitle}</h1>
+          <div className="mt-6">
+            <LockedNotice />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
       <LessonSidebar
@@ -53,7 +83,7 @@ export default function PbiLessonView({
           title={lessonTitle}
           minutes={lesson.minutes}
           level="Beginner"
-          access={{ label: en ? "Free" : "Miễn phí", tone: "green" }}
+          access={free ? { label: en ? "Free" : "Miễn phí", tone: "green" } : { label: "Pro", tone: "violet" }}
           totalLessons={lessons.length}
           totalMinutes={totalMinutes}
           lang={lang}

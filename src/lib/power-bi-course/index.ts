@@ -13,7 +13,7 @@ import { EN_LESSONS, EN_MODULES, enExercises } from "./en";
 export type { PbiExercise, PbiLesson, PbiModule } from "./types";
 export { PASS_RATIO } from "./types";
 
-/* Khóa Power BI Fundamentals: 8 module, 32 bài, 8 bài tập xuyên suốt. Toàn bộ miễn phí.
+/* Khóa Power BI Fundamentals: 8 module, 32 bài, 8 bài tập xuyên suốt. Bài nào được admin tick miễn phí (free_items) thì mở cho mọi người, còn lại chỉ Pro.
    Đây là nguồn mặc định khi nạp vào database (npm run powerbi:seed) và khi database chưa có dữ liệu.
    Bản tiếng Anh được gắn theo ID (trường `en`), nên luôn có sẵn kể cả khi nội dung tiếng Việt lấy từ database. */
 
