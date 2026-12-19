@@ -11,8 +11,8 @@ import { courseActive, lessonKey, useAccess } from "@/lib/use-access";
 
 type Access = "loading" | "allowed" | "login" | "upgrade";
 
-/* Mã khóa trong trang ("sql-intermediate") và mã trong course_access ("Intermediate"). */
-const COURSE_ACCESS_KEY: Record<string, "Intermediate" | "Advanced"> = {
+/* Khóa mua qua SePay dùng tên "Intermediate"/"Advanced" (đơn hàng); trang khóa dùng mã "sql-intermediate". */
+const PAYMENT_COURSE: Record<string, "Intermediate" | "Advanced"> = {
   "sql-intermediate": "Intermediate",
   "sql-advanced": "Advanced",
 };
@@ -37,7 +37,6 @@ export default function PremiumGate({
   const vi = lang === "vi";
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [access, setAccess] = useState<Access>("loading");
-  const accessKey = COURSE_ACCESS_KEY[course];
 
   useEffect(() => {
     let cancelled = false;
@@ -52,13 +51,14 @@ export default function PremiumGate({
         supabase.from("profiles").select("is_premium").eq("id", uid).maybeSingle(),
         supabase.from("course_access").select("course, expires_at").eq("user_id", uid),
       ]);
-      const owned = Boolean(profile?.is_premium) || (accessKey !== undefined && courseActive(rows ?? [], accessKey));
+      // course là mã khóa trong bảng courses ("sql-intermediate"), đúng với course_access.
+      const owned = Boolean(profile?.is_premium) || courseActive(rows ?? [], course);
       if (!cancelled) setAccess(owned ? "allowed" : "upgrade");
     })();
     return () => {
       cancelled = true;
     };
-  }, [supabase, accessKey]);
+  }, [supabase, course]);
 
   if (access === "allowed" || freeOpen) return <>{children}</>;
 
@@ -96,9 +96,9 @@ export default function PremiumGate({
             {vi ? "Đăng nhập" : "Sign in"}
           </Link>
         </div>
-      ) : accessKey ? (
+      ) : PAYMENT_COURSE[course] ? (
         <div className="mt-5 space-y-4 text-left">
-          <PaymentBox course={accessKey} price={price} />
+          <PaymentBox course={PAYMENT_COURSE[course]} price={price} />
           <ZaloContact />
         </div>
       ) : (

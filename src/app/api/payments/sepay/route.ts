@@ -19,6 +19,9 @@ type SepayPayload = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Đơn lưu tên khóa kiểu "Intermediate"; course_access dùng mã khóa trong bảng courses ("sql-intermediate").
+const ACCESS_KEY: Record<string, string> = { Intermediate: "sql-intermediate", Advanced: "sql-advanced" };
+
 const MAX_SKEW_SECONDS = 300;
 
 /* Xác thực HMAC-SHA256 theo SePay: chữ ký = HMAC(secret, "{timestamp}.{raw_body}"), gửi trong X-SePay-Signature
@@ -84,11 +87,17 @@ export async function POST(req: Request) {
   if (!claimed || claimed.length === 0) return NextResponse.json({ success: true, ignored: "already paid" });
 
   // Cấp hoặc gia hạn quyền khóa. Trọn đời (expires_at null) được giữ nguyên nếu đã có.
+  const accessCourse = ACCESS_KEY[order.course];
+  if (!accessCourse) {
+    console.error("sepay unknown course on order:", order.course);
+    return NextResponse.json({ success: false, error: "unknown course" }, { status: 500 });
+  }
+
   const { data: existing, error: readErr } = await service
     .from("course_access")
     .select("expires_at")
     .eq("user_id", order.user_id)
-    .eq("course", order.course)
+    .eq("course", accessCourse)
     .maybeSingle();
 
   let expiresAt: string | null = null;
@@ -102,7 +111,7 @@ export async function POST(req: Request) {
   const { error: grantErr } = readErr
     ? { error: readErr }
     : await service.from("course_access").upsert(
-        { user_id: order.user_id, course: order.course, expires_at: lifetime ? null : expiresAt },
+        { user_id: order.user_id, course: accessCourse, expires_at: lifetime ? null : expiresAt },
         { onConflict: "user_id,course" },
       );
 
